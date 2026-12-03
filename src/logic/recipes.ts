@@ -85,32 +85,41 @@ function formatAmount(value: number, comma: boolean): string {
     return comma ? text.replace('.', ',') : text;
 }
 
-export function changeIngredientQuantity(ingredient: string, multiplier: number, units = 0): string {
+export function changeIngredientQuantity(ingredient: string, multiplier: number): string {
     const amount = parseAmount(ingredient);
-    if (!amount || !Number.isFinite(multiplier) || multiplier < 0 || !Number.isFinite(units)) return ingredient;
-    if (multiplier === 1 && units === 0) return ingredient;
+    if (!amount || !Number.isFinite(multiplier) || multiplier < 0 || multiplier === 1) return ingredient;
     const {match, low, high, comma} = amount;
-    // Keep range width intact when subtracting past zero.
-    const delta = Math.max(units, -low * multiplier);
-    const start = formatAmount(low * multiplier + delta, comma);
+    const start = formatAmount(low * multiplier, comma);
     const separator = high === undefined ? '' : match[0].slice(match[1].length + match[2].length, -match[3].length);
-    const end = high === undefined ? '' : separator + formatAmount(high * multiplier + delta, comma);
+    const end = high === undefined ? '' : separator + formatAmount(high * multiplier, comma);
     return match[1] + start + end + ingredient.slice(match[0].length);
 }
 
 export function canAdjustIngredient(ingredient: string): boolean {
-    return parseAmount(ingredient) !== undefined;
+    const amount = parseAmount(ingredient);
+    return amount !== undefined && amount.low > 0;
 }
 
-export function adjustIngredientUnits(ingredient: string, multiplier: number, units: number, direction: -1 | 1): number {
-    const amount = parseAmount(ingredient);
-    if (!amount) return units;
-    return Math.max(-amount.low * multiplier, units + direction);
+// Use the original measurement precision, not the incidental rounding of the
+// scaled display. Fractions use their original denominator as the step.
+function ingredientStep(raw: string): number {
+    const fraction = raw.match(/\/(\d+)$/);
+    if (fraction) return 1 / Number(fraction[1]);
+    const decimals = raw.match(/[.,](\d+)$/);
+    return decimals ? Math.pow(10, -decimals[1].length) : 1;
 }
 
-export function canDecreaseIngredient(ingredient: string, multiplier: number, units: number): boolean {
+export function adjustIngredientMultiplier(ingredient: string, multiplier: number, direction: -1 | 1): number {
     const amount = parseAmount(ingredient);
-    return amount !== undefined && amount.low * multiplier + units > 0;
+    if (!amount || amount.low <= 0 || !Number.isFinite(multiplier) || multiplier < 0) return multiplier;
+    const step = ingredientStep(amount.match[2]);
+    const current = amount.low * multiplier;
+    const next = Math.max(0, current + direction * step);
+    return next / amount.low;
+}
+
+export function canDecreaseIngredient(ingredient: string, multiplier: number): boolean {
+    return canAdjustIngredient(ingredient) && multiplier > 0;
 }
 
 export function sortArrayOfStringsAlphabetically(stringsArray: string[]): string[] {

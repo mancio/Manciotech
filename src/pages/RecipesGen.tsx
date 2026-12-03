@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {useEffect, useState} from "react";
 import {
     changeIngredientQuantity,
-    adjustIngredientUnits,
+    adjustIngredientMultiplier,
     canAdjustIngredient,
     canDecreaseIngredient,
     findPictureUrl,
@@ -53,19 +53,16 @@ function RecipesGen() {
     const match = findRecipeByUrl(recipeURLName ?? '');
     const ingredientCount = match?.translation.ingredients.length ?? 0;
 
-    const [quantityState, setQuantityState] = useState<{key: string; multiplier: number; units: Record<number, number>}>({key: '', multiplier: 1, units: {}});
+    const [quantityState, setQuantityState] = useState<{key: string; multiplier: number}>({key: '', multiplier: 1});
     const quantityKey = match ? `${match.recipe.id}:${match.language}` : '';
-    const currentQuantities = quantityState.key === quantityKey
-        ? quantityState : {key: quantityKey, multiplier: 1, units: {} as Record<number, number>};
-    const {multiplier, units} = currentQuantities;
-    const resetQuantities = () => setQuantityState({key: quantityKey, multiplier: 1, units: {}});
-    const setMultiplier = (value: number) => setQuantityState({key: quantityKey, multiplier: value, units: {}});
-    const adjustQuantity = (ingredient: string, index: number, direction: -1 | 1) => {
-        setQuantityState(previous => {
-            const state = previous.key === quantityKey ? previous : {key: quantityKey, multiplier: 1, units: {} as Record<number, number>};
-            return {...state, units: {...state.units,
-                [index]: adjustIngredientUnits(ingredient, state.multiplier, state.units[index] ?? 0, direction)}};
-        });
+    const multiplier = quantityState.key === quantityKey ? quantityState.multiplier : 1;
+    const resetQuantities = () => setQuantityState({key: quantityKey, multiplier: 1});
+    const setMultiplier = (value: number) => setQuantityState({key: quantityKey, multiplier: value});
+    const adjustQuantity = (ingredient: string, direction: -1 | 1) => {
+        setQuantityState(previous => ({
+            key: quantityKey,
+            multiplier: adjustIngredientMultiplier(ingredient, previous.key === quantityKey ? previous.multiplier : 1, direction)
+        }));
     };
 
     const [checkedIngredients, setCheckedIngredients] = useState<boolean[]>(() => {
@@ -149,15 +146,15 @@ function RecipesGen() {
                             onChange={() => handleCheckboxChange(index)}
                         />
                         <p style={{ textDecoration: checkedIngredients[index] ? 'line-through' : 'none' }}>
-                            {changeIngredientQuantity(ingredient, multiplier, units[index] ?? 0)}
+                            {changeIngredientQuantity(ingredient, multiplier)}
                         </p>
                         {canAdjustIngredient(ingredient) && (
                             <div className="ingredient-unit-controls" role="group" aria-label={ingredient}>
                                 <button type="button" aria-label={tr("Decrease ingredient") + ": " + ingredient}
-                                    disabled={!canDecreaseIngredient(ingredient, multiplier, units[index] ?? 0)}
-                                    onClick={() => adjustQuantity(ingredient, index, -1)}>−</button>
+                                    disabled={!canDecreaseIngredient(ingredient, multiplier)}
+                                    onClick={() => adjustQuantity(ingredient, -1)}>−</button>
                                 <button type="button" aria-label={tr("Increase ingredient") + ": " + ingredient}
-                                    onClick={() => adjustQuantity(ingredient, index, 1)}>+</button>
+                                    onClick={() => adjustQuantity(ingredient, 1)}>+</button>
                             </div>
                         )}
                     </div>
