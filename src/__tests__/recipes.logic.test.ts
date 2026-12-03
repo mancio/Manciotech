@@ -1,5 +1,8 @@
 import {
     changeIngredientQuantity,
+    adjustIngredientUnits,
+    canAdjustIngredient,
+    canDecreaseIngredient,
     findRecipeByUrl,
     getRecipeSlug,
     getRecipeURLByIdAndLanguage,
@@ -113,5 +116,30 @@ describe('sortArrayOfStringsAlphabetically', () => {
         const sorted = sortArrayOfStringsAlphabetically(input);
         expect(sorted).toEqual(['Ananas', 'banana', 'pera']);
         expect(input).toEqual(['pera', 'Ananas', 'banana']);
+    });
+});
+
+
+describe('ingredient unit adjustments', () => {
+    test('handles units and decimal commas without altering the rest of the text', () => {
+        expect(changeIngredientQuantity('320 gr di spaghetti', 1, 1)).toBe('321 gr di spaghetti');
+        expect(changeIngredientQuantity('2 uova', 1, -1)).toBe('1 uova');
+        expect(changeIngredientQuantity('1,2 kg di carne', 2, 1)).toBe('3,4 kg di carne');
+        expect(changeIngredientQuantity('1/2 cucchiaino', 1, 1)).toBe('1.5 cucchiaino');
+        expect(changeIngredientQuantity('1 1/2 cups', 2)).toBe('3 cups');
+        expect(changeIngredientQuantity('300g di farina 00', 1, 1)).toBe('301g di farina 00');
+    });
+    test('preserves original text when reset and scales both ends of a range', () => {
+        expect(changeIngredientQuantity('1/2 cucchiaino', 1)).toBe('1/2 cucchiaino');
+        expect(changeIngredientQuantity('3-4 cipolle', 2, 1)).toBe('7-9 cipolle');
+        expect(changeIngredientQuantity('2–3 onions', 1, -1)).toBe('1–2 onions');
+    });
+    test('does not make quantities negative or adjust unquantified ingredients', () => {
+        expect(adjustIngredientUnits('0.5 tsp', 1, 0, -1)).toBe(-0.5);
+        expect(changeIngredientQuantity('0.5 tsp', 1, -1)).toBe('0 tsp');
+        expect(canDecreaseIngredient('0.5 tsp', 1, -0.5)).toBe(false);
+        expect(canAdjustIngredient('farina tipo 00 q.b.')).toBe(false);
+        expect(changeIngredientQuantity('farina tipo 00 q.b.', 2)).toBe('farina tipo 00 q.b.');
+        expect(canAdjustIngredient('sale q.b.')).toBe(false);
     });
 });
