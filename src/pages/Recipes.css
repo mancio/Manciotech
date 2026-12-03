@@ -82,3 +82,12 @@
   .kitchen-recipe { width: calc(100% - 12px); margin: 10px auto 24px; padding: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .kitchen-recipe-card, .kitchen-search .search-bar, .kitchen-recipe .betterBt { transition: none; } .kitchen-recipe-card:hover { transform: none; } }
+
+/* Individual ingredient controls: preserve space for long labels on mobile. */
+.kitchen-recipe .ingredient-item { display: flex; align-items: center; }
+.kitchen-recipe .ingredient-item p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kitchen-recipe .ingredient-unit-controls { display: flex; gap: 6px; flex: none; }
+.kitchen-recipe .ingredient-unit-controls button, .kitchen-recipe .ingredient-reset { min-width: 44px; min-height: 44px; border: 1px solid var(--k-line); border-radius: 8px; background: var(--k-paper); color: var(--k-green); font: 700 1rem inherit; cursor: pointer; }
+.kitchen-recipe .ingredient-unit-controls button:disabled { opacity: .4; cursor: default; }
+.kitchen-recipe .ingredient-unit-controls button:focus-visible, .kitchen-recipe .ingredient-reset:focus-visible { outline: 2px solid var(--k-green); outline-offset: 2px; }
+.kitchen-recipe .ingredient-reset { padding: 6px 12px; margin-bottom: 8px; }

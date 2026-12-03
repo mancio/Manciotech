@@ -2,11 +2,12 @@ import {DECREASE, INCREASE} from "../logic/Names";
 import {useT} from "../i18n/useT";
 
 interface IngredientMultiplierProps {
+    onReset: () => void;
     multiplier: number;
     setMultiplier: (value: number) => void;
 }
 
-function IngredientMultiplier({ multiplier, setMultiplier }: IngredientMultiplierProps) {
+function IngredientMultiplier({ multiplier, setMultiplier, onReset }: IngredientMultiplierProps) {
 
     const tr=useT();
     const increment = 0.5;
@@ -26,6 +27,7 @@ function IngredientMultiplier({ multiplier, setMultiplier }: IngredientMultiplie
                 X{multiplier}
                 <button onClick={() => changeQuantity(INCREASE)} style={buttonStyle}>➡️</button>
             </h3>
+            <button type="button" className="ingredient-reset" onClick={onReset}>{tr("Reset quantities")}</button>
         </div>
     )
 }

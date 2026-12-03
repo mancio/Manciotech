@@ -86,3 +86,34 @@ describe('Recipe detail page', () => {
         expect(JSON.parse(localStorage.getItem('checkedIngredients')!)[0]).toBe(true);
     });
 });
+
+
+describe('Individual ingredient controls', () => {
+    test('adjusts just one ingredient by one unit and resets original quantities', () => {
+        renderRecipeAt('spaghettiallacarbonara');
+        const plus = screen.getByRole('button', {name: /Increase ingredient: 320 gr di spaghetti/});
+        const minus = screen.getByRole('button', {name: /Decrease ingredient: 320 gr di spaghetti/});
+        const other = screen.getByText('150 gr di pancetta');
+        const original = other.textContent;
+        fireEvent.click(plus);
+        expect(screen.getByText('321 gr di spaghetti')).toBeInTheDocument();
+        expect(other.textContent).toBe(original);
+        fireEvent.click(minus);
+        expect(screen.getByText('320 gr di spaghetti')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', {name: '➡️'}));
+        fireEvent.click(plus);
+        expect(screen.getByText('481 gr di spaghetti')).toBeInTheDocument();
+        fireEvent.click(screen.getAllByRole('checkbox')[0]);
+        fireEvent.click(screen.getByRole('button', {name: 'Reset quantities'}));
+        expect(screen.getByText('320 gr di spaghetti')).toBeInTheDocument();
+        expect(other.textContent).toBe(original);
+        expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+        expect(screen.getByRole('heading', {name: /Multiplier/})).toHaveTextContent('X1');
+    });
+    test('changing multiplier starts a fresh proportional scale', () => {
+        renderRecipeAt('spaghettiallacarbonara');
+        fireEvent.click(screen.getByRole('button', {name: /Increase ingredient: 320 gr di spaghetti/}));
+        fireEvent.click(screen.getByRole('button', {name: '➡️'}));
+        expect(screen.getByText('480 gr di spaghetti')).toBeInTheDocument();
+    });
+});
