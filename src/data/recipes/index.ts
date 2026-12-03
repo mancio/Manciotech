@@ -58,6 +58,8 @@ import {focacciaCioccolato} from './FocacciaCioccolato';
 import {biscottiBurroAlbumi} from './BiscottiBurroAlbumi';
 import {polpettoneSugoPressione} from './PolpettoneSugoPressione';
 
+import {spezzatinoPatate} from './SpezzatinoPatate';
+
 export * from './types';
 
 export const recipes: readonly Recipe[] = [
@@ -116,6 +118,7 @@ export const recipes: readonly Recipe[] = [
     focacciaCioccolato,
     biscottiBurroAlbumi,
     polpettoneSugoPressione,
+    spezzatinoPatate,
 ];
 
 export const recipesById: ReadonlyMap<number, Recipe> = new Map(recipes.map(r => [r.id, r]));
