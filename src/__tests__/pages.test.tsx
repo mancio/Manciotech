@@ -93,7 +93,7 @@ describe('Individual ingredient controls', () => {
         renderRecipeAt('spaghettiallacarbonara');
         const plus = screen.getByRole('button', {name: /Increase ingredient: 320 gr di spaghetti/});
         const minus = screen.getByRole('button', {name: /Decrease ingredient: 320 gr di spaghetti/});
-        const other = screen.getAllByRole('checkbox')[1].closest('.ingredient-item')!.querySelector('p')!;
+        const other = document.querySelectorAll('.ingredient-item p')[1] as HTMLElement;
         const original = other.textContent;
         fireEvent.click(plus);
         expect(screen.getByText('321 gr di spaghetti')).toBeInTheDocument();
