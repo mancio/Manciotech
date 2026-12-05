@@ -272,7 +272,7 @@ table.company-data tbody th { text-align: left; font-weight: 500; white-space: n
 </head>
 <body>
   <h1>Stocks Near Support</h1>
-  <div class="updated">Data updated <time id="updated-time" datetime="2026-12-05T21:15:24Z">2026-12-05 21:15:24 UTC</time><span class="ago" id="updated-ago"></span></div>
+  <div class="updated">Data updated <time id="updated-time" datetime="2026-12-05T21:22:11Z">2026-12-05 21:22:11 UTC</time><span class="ago" id="updated-ago"></span></div>
   <div class="sub">462 rows &middot; 217 US &middot; 245 EU &middot; near-support threshold &le; 5.0% &middot; ranked by composite Score</div>
   <div class="hint">Select a ticker or company name to see analyst ratings and available financial data.</div>
 
@@ -6316,7 +6316,7 @@ table.company-data tbody th { text-align: left; font-weight: 500; white-space: n
   </div>
   <div id="no-results"></div>
 
-  <footer>Generated 2026-12-05 21:15:24 UTC &middot; NEAR_THRESHOLD_PCT = 5.0 &middot; Company financials and estimates from Yahoo Finance. Analyst ratings from Finnhub or Yahoo Finance.</footer>
+  <footer>Generated 2026-12-05 21:22:11 UTC &middot; NEAR_THRESHOLD_PCT = 5.0 &middot; Company financials and estimates from Yahoo Finance. Analyst ratings from Finnhub or Yahoo Finance.</footer>
 
   <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <div id="panel">
@@ -7149,6 +7149,19 @@ table.company-data tbody th { text-align: left; font-weight: 500; white-space: n
     };
   }
 
+  function financialHealthSignal(key, value) {
+    if (!Number.isFinite(value)) return null;
+    if (key === "liabilities_equity") {
+      if (value < 0) return null;
+      return value < 50 ? ["green", "Below 50%"] : value <= 100 ? ["amber", "50–100%"] : ["red", "Above 100%"];
+    }
+    if (key === "working_capital" || key === "current_ratio") {
+      const threshold = key === "working_capital" ? 0 : 1;
+      return value > threshold ? ["green", "Above " + threshold] : value < threshold ? ["red", "Below " + threshold] : ["amber", "Equal to " + threshold];
+    }
+    return null;
+  }
+
   function financialHealthSection(d) {
     const s = section("Financial Health");
     const f = d.fundamentals;
@@ -7184,10 +7197,21 @@ table.company-data tbody th { text-align: left; font-weight: 500; white-space: n
         const item = el("div");
         const term = el("dt", null, label);
         term.title = formula;
-        item.append(term, el("dd", null, numeric(latest[key]) ? format(latest[key]) : "N/D"));
+        const value = el("dd", null, numeric(latest[key]) ? format(latest[key]) : "N/D");
+        const signal = financialHealthSignal(key, latest[key]);
+        item.append(term, value);
+        if (signal) {
+          const colors = {green: "#15803d", amber: "#b45309", red: "#be123c"};
+          const status = el("span", "company-note", "● " + signal[1]);
+          status.style.color = colors[signal[0]];
+          status.style.display = "block";
+          status.style.fontWeight = "600";
+          value.append(status);
+        }
         metrics.append(item);
       });
       content.append(metrics);
+      content.append(el("p", "company-note", "Illustrative signals: liabilities/equity below 50% green, 50–100% amber, above 100% red; working capital above/below zero and current ratio above/below one are green/red, with equality amber. These are not credit ratings or investment recommendations."));
       const groups = [
         ["Leverage (%)", ["liabilities_equity", "net_gearing", "debt_equity"], margin],
         ["Capital structure (%)", ["equity_ratio", "liabilities_assets"], margin],
