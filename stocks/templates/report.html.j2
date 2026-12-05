@@ -535,6 +535,86 @@
     return s;
   }
 
+
+  function financialHealthValues(v) {
+    const valid = Number.isFinite;
+    const difference = (a,b) => valid(a) && valid(b) && valid(a-b) ? a-b : null;
+    const quotient = (a,b,factor=1) => valid(a) && valid(b) && b>0 && valid(a/b*factor) ? a/b*factor : null;
+    const netDebt = difference(v.total_debt,v.cash_and_equivalents);
+    return {
+      liabilities_equity: quotient(v.total_liabilities,v.equity_gross,100),
+      net_gearing: quotient(netDebt,v.equity_gross,100),
+      working_capital: difference(v.current_assets,v.current_liabilities),
+      current_ratio: quotient(v.current_assets,v.current_liabilities),
+      equity_ratio: quotient(v.equity_gross,v.total_assets,100),
+      debt_equity: quotient(v.total_debt,v.equity_gross,100),
+      net_debt: netDebt,
+      liabilities_assets: quotient(v.total_liabilities,v.total_assets,100)
+    };
+  }
+
+  function financialHealthSection(d) {
+    const s = section("Financial Health");
+    const f = d.fundamentals;
+    if (!f) {
+      s.append(el("p", "company-note", "No reported balance sheet available."));
+      return s;
+    }
+    const unit = f.currency || "";
+    const moneyFormat = value => fmtMoney(value) + (unit ? " " + unit : "");
+    const definitions = [
+      ["liabilities_equity", "Liabilities / Equity", "Total liabilities / total equity including minority interests × 100", margin, chartColors.orange],
+      ["net_gearing", "Net Gearing", "(Total debt − cash and cash equivalents) / total equity including minority interests × 100", margin, chartColors.purple],
+      ["working_capital", "Working Capital", "Current assets − current liabilities", moneyFormat, chartColors.teal],
+      ["current_ratio", "Current Ratio", "Current assets / current liabilities", ratio, chartColors.blue],
+      ["equity_ratio", "Equity Ratio", "Total equity including minority interests / total assets × 100", margin, chartColors.green],
+      ["debt_equity", "Debt / Equity", "Total debt / total equity including minority interests × 100", margin, chartColors.red],
+      ["net_debt", "Net Debt", "Total debt − cash and cash equivalents", moneyFormat, chartColors.gray],
+      ["liabilities_assets", "Liabilities / Assets", "Total liabilities / total assets × 100", margin, chartColors.teal]
+    ];
+    const options = {};
+    ["annual", "quarterly"].forEach(p => {
+      const rows = datedRows(f[p], p).map(row => ({
+        label: row.label, axisLabel: row.axisLabel, ...financialHealthValues(row)
+      }));
+      if (rows.length) options[p] = rows;
+    });
+    const panel = periodCard("Balance sheet indicators", options, rows => {
+      const content = document.createDocumentFragment();
+      const latest = rows[rows.length - 1];
+      content.append(el("p", "company-note", "Period ended " + latest.label + (unit ? " · " + unit : "")));
+      const metrics = el("dl", "company-metrics");
+      definitions.forEach(([key, label, formula, format]) => {
+        const item = el("div");
+        const term = el("dt", null, label);
+        term.title = formula;
+        item.append(term, el("dd", null, numeric(latest[key]) ? format(latest[key]) : "N/D"));
+        metrics.append(item);
+      });
+      content.append(metrics);
+      const groups = [
+        ["Leverage (%)", ["liabilities_equity", "net_gearing", "debt_equity"], margin],
+        ["Capital structure (%)", ["equity_ratio", "liabilities_assets"], margin],
+        ["Liquidity (×)", ["current_ratio"], ratio],
+        ["Working capital and net debt", ["working_capital", "net_debt"], axisMoney]
+      ];
+      groups.forEach(([title, keys, axisFormat]) => {
+        const series = definitions.filter(([key]) => keys.includes(key) && rows.some(row => numeric(row[key])))
+          .map(([key, label, formula, format, color]) => chartSeries(key, label, color, "line", format));
+        if (!series.length) return;
+        content.append(el("h4", null, title), plottedValues(rows, series, axisFormat, axisFormat === axisMoney ? unit : ""));
+      });
+      content.append(chartTable("All historical indicators", ["Period", ...definitions.map(def => def[1])],
+        rows.map(row => [row.label, ...definitions.map(([key, label, formula, format]) => numeric(row[key]) ? format(row[key]) : "N/D")])));
+      content.append(chartTable("Indicator formulas", ["Indicator", "Formula"], definitions.map(def => [def[1], def[2]])));
+      return content;
+    });
+    if (panel) s.append(panel);
+    else s.append(el("p", "company-note", "No reported periods available."));
+    s.append(el("p", "company-note", "Derived from Yahoo Finance balance sheets only. N/D means missing or invalid inputs. Equity-based leverage ratios require positive total equity including minority interests. Negative net debt means net cash. No universal risk thresholds apply, especially for banks and insurers."));
+    return s;
+  }
+
   function renderPanel() {
     var d = DETAILS[current];
     if (!d) return;
@@ -550,6 +630,7 @@
       panelBody.append(el("p", "company-note", source), ...charts);
     }
     panelBody.appendChild(balanceSheetSection(d));
+    panelBody.appendChild(financialHealthSection(d));
   }
 
   function openPanel(ticker) {
