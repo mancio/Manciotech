@@ -45,12 +45,12 @@ import {tortaCaroteNoci} from './TortaCaroteNoci';
 import {costineStufateVerdure} from './CostineStufateVerdure';
 import {filettoSenapeFunghi} from './FilettoSenapeFunghi';
 import {rosettePastaPizza} from './RosettePastaPizza';
-import {cremaPasticceraLuisanna} from './CremaPasticceraLuisanna';
+import {cremaPasticcera} from './CremaPasticcera';
 import {costineStufateMaggiorana} from './CostineStufateMaggiorana';
 import {crepesSottili} from './CrepesSottili';
 import {impastoPizza} from './ImpastoPizza';
 import {muffinCioccolato} from './MuffinCioccolato';
-import {zuppaIngleseLuisanna} from './ZuppaIngleseLuisanna';
+import {zuppaInglese} from './ZuppaInglese';
 import {risottoPolloZucchine} from './RisottoPolloZucchine';
 import {insalataCavoloPechinoSenape} from './InsalataCavoloPechinoSenape';
 
@@ -107,12 +107,12 @@ export const recipes: readonly Recipe[] = [
     costineStufateVerdure,
     filettoSenapeFunghi,
     rosettePastaPizza,
-    cremaPasticceraLuisanna,
+    cremaPasticcera,
     costineStufateMaggiorana,
     crepesSottili,
     impastoPizza,
     muffinCioccolato,
-    zuppaIngleseLuisanna,
+    zuppaInglese,
     risottoPolloZucchine,
     insalataCavoloPechinoSenape,
     focacciaCioccolato,

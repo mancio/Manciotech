@@ -1,8 +1,8 @@
 import type {Recipe} from './types';
 
-export const cremaPasticceraLuisanna: Recipe = {
+export const cremaPasticcera: Recipe = {
     "id": 45,
-    "key": "cremaPasticceraLuisanna",
+    "key": "cremaPasticcera",
     "pictures": [
         {
             "index": 0,
@@ -17,7 +17,7 @@ export const cremaPasticceraLuisanna: Recipe = {
     "video": "https://www.youtube.com/watch?v=2i0agfSYMss",
     "i18n": {
         "IT": {
-            "title": "Crema pasticcera di Luisanna Messeri",
+            "title": "Crema pasticcera",
             "servings": "Porzioni non specificate",
             "ingredients": [
                 "500 ml di latte intero fresco",
@@ -32,10 +32,10 @@ export const cremaPasticceraLuisanna: Recipe = {
                 "Unire gradualmente il latte caldo, mescolando; riportare sul fuoco dolce.",
                 "Mescolare fino al leggero bollore, poi cuocere ancora 2–3 minuti a fuoco basso, evitando che attacchi. Togliere la scorza e lasciare raffreddare."
             ],
-            "notes": "Dosi di Luisanna Messeri, dal video La zuppa inglese. Procedimento e tempi di cottura adattati: non verificati integralmente nel video. La foto è illustrativa."
+            "notes": "Dosi dal video La zuppa inglese. Procedimento e tempi di cottura adattati: non verificati integralmente nel video. La foto è illustrativa."
         },
         "EN": {
-            "title": "Luisanna Messeri’s pastry cream",
+            "title": "Pastry cream",
             "servings": "Servings not specified",
             "ingredients": [
                 "500 ml fresh whole milk",
@@ -50,10 +50,10 @@ export const cremaPasticceraLuisanna: Recipe = {
                 "Gradually whisk in the hot milk and return to low heat.",
                 "Stir until gently bubbling, then cook for another 2–3 minutes over low heat, stirring constantly. Remove the zest and cool."
             ],
-            "notes": "Ingredient quantities from Luisanna Messeri's Zuppa inglese video. Method and cooking times are adapted, not fully verified against the video. Illustrative photo."
+            "notes": "Ingredient quantities from the Zuppa inglese video. Method and cooking times are adapted, not fully verified against the video. Illustrative photo."
         },
         "PL": {
-            "title": "Krem cukierniczy Luisanny Messeri",
+            "title": "Krem cukierniczy",
             "servings": "Liczba porcji nieokreślona",
             "ingredients": [
                 "500 ml świeżego pełnego mleka",
@@ -68,7 +68,7 @@ export const cremaPasticceraLuisanna: Recipe = {
                 "Stopniowo wlewaj gorące mleko, mieszając, i ponownie podgrzej na małym ogniu.",
                 "Mieszaj do lekkiego wrzenia, następnie gotuj jeszcze 2–3 minuty na małym ogniu, stale mieszając. Usuń skórkę i ostudź."
             ],
-            "notes": "Proporcje z filmu Luisanny Messeri o zuppa inglese. Sposób przygotowania i czas gotowania są adaptacją, nie zostały w pełni zweryfikowane z filmem. Zdjęcie poglądowe."
+            "notes": "Proporcje z filmu o zuppa inglese. Sposób przygotowania i czas gotowania są adaptacją, nie zostały w pełni zweryfikowane z filmem. Zdjęcie poglądowe."
         }
     }
 };

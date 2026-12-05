@@ -1,8 +1,8 @@
 import type {Recipe} from './types';
 
-export const zuppaIngleseLuisanna: Recipe = {
+export const zuppaInglese: Recipe = {
     "id": 50,
-    "key": "zuppaIngleseLuisanna",
+    "key": "zuppaInglese",
     "pictures": [
         {
             "index": 0,
@@ -17,7 +17,7 @@ export const zuppaIngleseLuisanna: Recipe = {
     "video": "https://www.youtube.com/watch?v=2i0agfSYMss",
     "i18n": {
         "IT": {
-            "title": "Zuppa inglese di Luisanna Messeri",
+            "title": "Zuppa inglese",
             "servings": "Porzioni non specificate",
             "ingredients": [
                 "500 ml di latte intero fresco",
@@ -39,10 +39,10 @@ export const zuppaIngleseLuisanna: Recipe = {
                 "Disporre in una pirofila strati di savoiardi brevemente inzuppati nel caffè o nell’alchermes, alternandoli con la crema e il cacao amaro.",
                 "Completare con crema e cacao; lasciare rassodare in frigorifero prima di servire."
             ],
-            "notes": "Dosi di Luisanna Messeri, dal video La zuppa inglese. Procedimento e tempi di cottura adattati: non verificati integralmente nel video. La foto è illustrativa."
+            "notes": "Dosi dal video La zuppa inglese. Procedimento e tempi di cottura adattati: non verificati integralmente nel video. La foto è illustrativa."
         },
         "EN": {
-            "title": "Luisanna Messeri’s zuppa inglese",
+            "title": "Zuppa inglese",
             "servings": "Servings not specified",
             "ingredients": [
                 "500 ml fresh whole milk",
@@ -64,10 +64,10 @@ export const zuppaIngleseLuisanna: Recipe = {
                 "Layer ladyfingers briefly dipped in coffee or Alchermes in a dish, alternating with pastry cream and cocoa powder.",
                 "Finish with cream and cocoa and refrigerate until set before serving."
             ],
-            "notes": "Ingredient quantities from Luisanna Messeri's Zuppa inglese video. Method and cooking times are adapted, not fully verified against the video. Illustrative photo."
+            "notes": "Ingredient quantities from the Zuppa inglese video. Method and cooking times are adapted, not fully verified against the video. Illustrative photo."
         },
         "PL": {
-            "title": "Zuppa inglese Luisanny Messeri",
+            "title": "Zuppa inglese",
             "servings": "Liczba porcji nieokreślona",
             "ingredients": [
                 "500 ml świeżego pełnego mleka",
@@ -89,7 +89,7 @@ export const zuppaIngleseLuisanna: Recipe = {
                 "Układaj w naczyniu warstwy biszkoptów krótko maczanych w kawie lub likierze, przekładając kremem i kakao.",
                 "Zakończ warstwą kremu i kakao. Schłodź w lodówce przed podaniem."
             ],
-            "notes": "Proporcje z filmu Luisanny Messeri o zuppa inglese. Sposób przygotowania i czas gotowania są adaptacją, nie zostały w pełni zweryfikowane z filmem. Zdjęcie poglądowe."
+            "notes": "Proporcje z filmu o zuppa inglese. Sposób przygotowania i czas gotowania są adaptacją, nie zostały w pełni zweryfikowane z filmem. Zdjęcie poglądowe."
         }
     }
 };
