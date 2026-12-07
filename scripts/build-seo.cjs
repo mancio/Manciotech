@@ -77,7 +77,7 @@ const tools = [
 ];
 writePage({
     url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: homeTranslations.EN.servicesIntro,
-    image: arcadeArtwork,
+    image: '/manciotech-social-v2.jpg',
     content: heading('MancioTech') + paragraph(homeTranslations.EN.servicesIntro)
         + list([...Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)),
             link(routes.RECIPES, 'Recipes'), ...tools.map(([url, title]) => link(url, title)), link(routes.STOCKS, homeTranslations.EN.stocksTitle)])
