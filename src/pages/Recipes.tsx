@@ -1,7 +1,7 @@
 import {
     getRecipesByLangText,
     getSharedLanguage,
-    removeSpaceLowerCaseString,
+    getRecipeURLByIdAndLanguage,
     setSharedLanguage,
     sortArrayOfStringsAlphabetically
 } from "../logic/Functions";
@@ -9,6 +9,7 @@ import {ENGLISH, ITALIAN, MENU, POLISH} from "../logic/Names";
 import SearchBar from "../components/SearchBar";
 import {useEffect, useState} from "react";
 import type {ChangeEvent} from "react";
+import {recipes} from "../data/recipes";
 import type {Language} from "../data/recipes/types";
 import {useNavigate} from "react-router-dom";
 import "./Recipes.css";
@@ -37,6 +38,11 @@ function Recipes() {
     useEffect(() => {
         setFilteredRecipes(sortArrayOfStringsAlphabetically(getRecipesByLangText(selectedLanguage, searchTerm)));
     }, [selectedLanguage, searchTerm]);
+
+    const openRecipe = (title: string) => {
+        const recipe = recipes.find(entry => entry.i18n[selectedLanguage].title === title);
+        if (recipe) navigate(getRecipeURLByIdAndLanguage(recipe.id, selectedLanguage));
+    };
 
     return (
         <main className="kitchen-page">
@@ -79,7 +85,7 @@ function Recipes() {
                         <div className="kitchen-recipe-grid">
                             {filteredRecipes.map((recipe, index) => (
                                 <button className="kitchen-recipe-card" type="button" key={recipe}
-                                    onClick={() => navigate(removeSpaceLowerCaseString(recipe))}>
+                                    onClick={() => openRecipe(recipe)}>
                                     <span className="kitchen-card-number">{String(index + 1).padStart(2, "0")}</span>
                                     <span className="kitchen-card-icon" aria-hidden="true">🍽️</span>
                                     <span className="kitchen-card-name">{recipe}</span>

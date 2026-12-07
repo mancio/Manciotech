@@ -15,6 +15,8 @@ export interface RecipePicture {
 
 export interface RecipeTranslation {
     title: string;
+    /** Preserves an existing public recipe URL when the title changes. */
+    slug?: string;
     servings: string;
     ingredients: string[];
     steps: string[];

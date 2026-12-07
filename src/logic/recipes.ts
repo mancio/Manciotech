@@ -28,7 +28,8 @@ export function findPictureUrl(recipe: Recipe, language: Language, index: number
 }
 
 export function getRecipeSlug(recipe: Recipe, language: Language): string {
-    return removeSpaceLowerCaseString(recipe.i18n[language].title);
+    const translation = getTranslation(recipe, language);
+    return translation.slug ?? removeSpaceLowerCaseString(translation.title);
 }
 
 export function getRecipesByLangText(language: Language, text: string): string[] {
