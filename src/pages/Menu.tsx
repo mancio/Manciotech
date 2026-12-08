@@ -110,6 +110,7 @@ function Menu() {
                         </a>
                         <a className="btn btn-ghost" href={androidApkUrl}>{t.downloadApk}</a>
                         <a className="btn btn-ghost" href="https://github.com/mancio/harmonoPattume" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
+                        <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
                     </div>
                 </div>
             </section>
