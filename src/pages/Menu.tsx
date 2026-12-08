@@ -30,6 +30,7 @@ function openExternal(url: string) {
 }
 
 const googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.manciotech.harmono_pattume';
+const androidApkUrl = 'https://github.com/mancio/harmonoPattume/releases/latest/download/harmonopattume.apk';
 const googlePlayBadgeBase = 'https://play.google.com/intl/en_us/badges/static/images/badges';
 
 function Menu() {
@@ -107,6 +108,7 @@ function Menu() {
                                 height="70"
                             />
                         </a>
+                        <a className="btn btn-ghost" href={androidApkUrl}>{t.downloadApk}</a>
                     </div>
                 </div>
             </section>
