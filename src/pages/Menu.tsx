@@ -29,6 +29,9 @@ function openExternal(url: string) {
     window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+const googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.manciotech.harmono_pattume';
+const googlePlayBadgeBase = 'https://play.google.com/intl/en_us/badges/static/images/badges';
+
 function Menu() {
     const navigate = useNavigate();
     const {language}=useSiteLanguage();
@@ -91,13 +94,19 @@ function Menu() {
                 <h2 id="harmonopattume-title" className="section-title">{t.androidApp}</h2>
                 <div className="tile">
                     <div className="harmono-app-heading">
-                        <img className="harmono-app-icon" src="https://raw.githubusercontent.com/mancio/harmonoPattume/b36ba507e522ac697c7facff7d463b8f193e20a0/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="" width="56" height="56" />
-                        <span className="tile-title">HarmonoPattume</span>
+                        <img className="harmono-app-icon" src="/harmono-pattume.png" alt="" width="56" height="56" />
+                        <span className="tile-title">Odpady w planie</span>
                     </div>
                     <span className="tile-blurb">{t.harmono}</span>
                     <div className="hero-actions">
-                        <a className="btn btn-primary" href="https://github.com/mancio/harmonoPattume/releases/latest/download/harmonopattume.apk">{t.download}</a>
-                        <a className="btn btn-ghost" href="https://github.com/mancio/harmonoPattume" target="_blank" rel="noopener noreferrer">{t.viewGitHub}</a>
+                        <a href={googlePlayUrl}>
+                            <img
+                                src={`${googlePlayBadgeBase}/${language.toLowerCase()}_badge_web_generic.png`}
+                                alt={t.googlePlay}
+                                width="180"
+                                height="70"
+                            />
+                        </a>
                     </div>
                 </div>
             </section>
