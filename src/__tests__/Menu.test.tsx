@@ -10,20 +10,41 @@ function renderHome() {
 }
 beforeEach(() => localStorage.clear());
 
-test('home page shows language flags and current homepage sections', () => {
+test('homepage category buttons reveal and hide the tools and apps', () => {
     const {container} = renderHome();
     expect(screen.getByRole('heading', {name: 'Manciotech'})).toBeInTheDocument();
     expect(screen.queryByRole('heading', {name: 'Try my tools'})).not.toBeInTheDocument();
     const browserTools = within(screen.getByRole('region', {name: 'Browser tools'}));
     const desktop = within(screen.getByRole('region', {name: 'PC app'}));
     const android = within(screen.getByRole('region', {name: 'Android app'}));
+    const categories = [
+        browserTools.getByRole('button', {name: 'Browser tools'}),
+        desktop.getByRole('button', {name: 'PC app'}),
+        android.getByRole('button', {name: 'Android app'}),
+    ];
+    for (const button of categories) {
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+        expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeVisible();
+    }
+
+    fireEvent.click(categories[0]);
     expect(browserTools.getByRole('link', {name: 'View the stock screener'})).toHaveAttribute('href', '/stocks');
     for (const tool of [/Score Counter/, /Recipes/, /Kitchen Tools/, /Smart temperature monitor/, /Karpathy Lessons/]) {
         expect(browserTools.getByRole('button', {name: tool})).toBeInTheDocument();
     }
-    expect(desktop.getByText('MancioPIIRemover')).toBeInTheDocument();
-    expect(android.getByText('Odpady w planie')).toBeInTheDocument();
-    expect(Array.from(container.querySelectorAll('.home-section-header img'), image => image.getAttribute('src')))
+    expect(desktop.getByText('MancioPIIRemover')).not.toBeVisible();
+    expect(android.getByText('Odpady w planie')).not.toBeVisible();
+    fireEvent.click(categories[1]);
+    fireEvent.click(categories[2]);
+    expect(desktop.getByText('MancioPIIRemover')).toBeVisible();
+    expect(android.getByText('Odpady w planie')).toBeVisible();
+    for (const button of categories) {
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(button);
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+        expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeVisible();
+    }
+    expect(Array.from(container.querySelectorAll('.home-category-button img'), image => image.getAttribute('src')))
         .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp']);
     expect(screen.getByRole('button', {name: 'Italiano'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'English'})).toHaveAttribute('aria-pressed', 'true');
@@ -34,7 +55,7 @@ test('home page shows language flags and current homepage sections', () => {
 test('Italian and Polish flags translate homepage and save recipe preference', () => {
     renderHome();
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
-    expect(screen.getByRole('heading', {name: 'Strumenti da browser'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Strumenti da browser'}));
     expect(screen.getByRole('button', {name: /Ricette/})).toBeInTheDocument();
     expect(localStorage.getItem('manciotechSiteLanguage')).toBe('IT');
     expect(localStorage.getItem('currentLanguage')).toBe('IT');
@@ -65,6 +86,7 @@ test('selected language follows navigation and remains switchable in tools', () 
     </MemoryRouter>);
 
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Strumenti da browser'}));
     fireEvent.click(screen.getByRole('button', {name: /Strumenti da cucina/}));
     expect(screen.getByRole('heading', {name: /Cucina/})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Italiano'})).toHaveAttribute('aria-pressed', 'true');
@@ -79,6 +101,7 @@ test('desktop AI app is above the Android app and has its own illustration', () 
     const desktop = screen.getByRole('heading', {name: 'PC app'});
     const android = screen.getByRole('heading', {name: 'Android app'});
     expect(desktop.compareDocumentPosition(android) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(desktop).getByRole('button', {name: 'PC app'}));
     expect(screen.getByText('MancioPIIRemover')).toBeInTheDocument();
     expect(screen.getByText(/AI-powered · Runs locally/)).toBeInTheDocument();
     expect(container.querySelector('img[src="/mancio-pii-remover.svg"]')).toBeInTheDocument();

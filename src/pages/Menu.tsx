@@ -1,4 +1,5 @@
 import '../App.css';
+import {useState, type ReactNode} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {
     HARMONO_GOOGLE_PLAY_URL, KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
@@ -28,12 +29,31 @@ function TileGrid({tiles, labels}: {tiles: Tile[]; labels: {[K in TileKey]: read
     );
 }
 
-function SectionHeader({id, title, image}: {id: string; title: string; image: string}) {
+function HomeCategory({id, title, image, children}: {id: string; title: string; image: string; children: ReactNode}) {
+    const [expanded, setExpanded] = useState(false);
+    const buttonId = `${id}-title`;
+    const panelId = `${id}-content`;
+
     return (
-        <header className="home-section-header">
-            <h2 id={id} className="section-title">{title}</h2>
-            <img src={image} alt="" width="600" height="400" decoding="async" />
-        </header>
+        <section className="section" aria-labelledby={buttonId}>
+            <h2 className="home-category-heading">
+                <button
+                    type="button"
+                    id={buttonId}
+                    className="home-category-button"
+                    aria-expanded={expanded}
+                    aria-controls={panelId}
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    <span className="home-category-label">
+                        {title}
+                        <span className="home-category-chevron" aria-hidden="true"/>
+                    </span>
+                    <img src={image} alt="" width="600" height="400" decoding="async"/>
+                </button>
+            </h2>
+            <div id={panelId} className="home-category-content" hidden={!expanded}>{children}</div>
+        </section>
     );
 }
 
@@ -64,8 +84,7 @@ function Menu() {
                 <p className="hero-tagline">{t.tagline}</p>
             </header>
 
-            <section className="section" aria-labelledby="browser-tools-title">
-                <SectionHeader id="browser-tools-title" title={t.browserToolsHeading} image="/home-browser-tools.webp"/>
+            <HomeCategory id="browser-tools" title={t.browserToolsHeading} image="/home-browser-tools.webp">
                 <article className="tile stocks-card">
                     <figure className="stocks-chart">
                         <svg viewBox="0 0 160 88" width="160" height="88" aria-hidden="true">
@@ -84,10 +103,9 @@ function Menu() {
                     </div>
                 </article>
                 <TileGrid tiles={browserTools} labels={t.tiles}/>
-            </section>
+            </HomeCategory>
 
-            <section className="section" aria-labelledby="pc-app-title">
-                <SectionHeader id="pc-app-title" title={t.pcApp} image="/home-pc-app.webp"/>
+            <HomeCategory id="pc-app" title={t.pcApp} image="/home-pc-app.webp">
                 <div className="tile pc-app-card">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon pc-app-icon" src="/mancio-pii-remover.svg" alt="" width="64" height="64" />
@@ -101,10 +119,9 @@ function Menu() {
                         <a className="btn btn-ghost" href={PII_REMOVER_URL} target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
                     </div>
                 </div>
-            </section>
+            </HomeCategory>
 
-            <section className="section" aria-labelledby="android-app-title">
-                <SectionHeader id="android-app-title" title={t.androidApp} image="/home-android-app.webp"/>
+            <HomeCategory id="android-app" title={t.androidApp} image="/home-android-app.webp">
                 <div className="tile">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon" src="/harmono-pattume.png" alt="" width="56" height="56" />
@@ -125,7 +142,7 @@ function Menu() {
                         <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
                     </div>
                 </div>
-            </section>
+            </HomeCategory>
 
             <section className="section home-services" aria-labelledby="home-services-title">
                 <p className="home-services-eyebrow">{t.servicesEyebrow}</p>

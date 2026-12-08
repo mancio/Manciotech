@@ -68,6 +68,13 @@ const subheading = value => '<h2>' + escapeHtml(value) + '</h2>';
 const paragraph = value => '<p>' + escapeHtml(value) + '</p>';
 const list = (items, tag = 'ul') => '<' + tag + '>' + items.map(item => '<li>' + item + '</li>').join('') + '</' + tag + '>';
 
+function homeCategory(title, image, content) {
+    return '<details class="section"><summary class="home-category-button">'
+        + '<span class="home-category-label">' + escapeHtml(title) + '<span class="home-category-chevron" aria-hidden="true"></span></span>'
+        + '<img src="' + escapeHtml(image) + '" alt="" width="600" height="400"></summary>'
+        + '<div class="home-category-content">' + content + '</div></details>';
+}
+
 const tools = [
     [routes.SCORE_COUNTER, 'Card Score Counter', 'Keep score in Italian card games such as Briscola and Scopa.'],
     [routes.KITCHEN_TOOLS, 'Kitchen Tools', 'Calculate dough hydration and ingredient amounts.'],
@@ -79,18 +86,19 @@ const tools = [
 writePage({
     url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: homeTranslations.EN.servicesIntro,
     image: '/manciotech-social-v2.jpg',
-    content: heading('MancioTech') + paragraph(homeTranslations.EN.tagline)
-        + subheading(homeTranslations.EN.browserToolsHeading)
-        + list([link(routes.STOCKS, homeTranslations.EN.stocksTitle), link(routes.RECIPES, 'Recipes'),
+    content: '<div class="home">' + heading('MancioTech') + paragraph(homeTranslations.EN.tagline)
+        + homeCategory(homeTranslations.EN.browserToolsHeading, '/home-browser-tools.webp',
+            list([link(routes.STOCKS, homeTranslations.EN.stocksTitle), link(routes.RECIPES, 'Recipes'),
             ...tools.map(([url, title]) => link(url, title)),
             link(routes.KARPATHY_LESSONS_URL, homeTranslations.EN.tiles.lessons[0])])
-        + paragraph(homeTranslations.EN.stocksDescription)
-        + subheading(homeTranslations.EN.pcApp) + link(routes.PII_REMOVER_URL, 'MancioPIIRemover')
-        + paragraph(homeTranslations.EN.piiDesc)
-        + subheading(homeTranslations.EN.androidApp) + link(routes.HARMONO_GOOGLE_PLAY_URL, 'Odpady w planie')
-        + paragraph(homeTranslations.EN.harmono)
+            + paragraph(homeTranslations.EN.stocksDescription))
+        + homeCategory(homeTranslations.EN.pcApp, '/home-pc-app.webp',
+            link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(homeTranslations.EN.piiDesc))
+        + homeCategory(homeTranslations.EN.androidApp, '/home-android-app.webp',
+            link(routes.HARMONO_GOOGLE_PLAY_URL, 'Odpady w planie') + paragraph(homeTranslations.EN.harmono))
         + subheading(homeTranslations.EN.servicesTitle) + paragraph(homeTranslations.EN.servicesIntro)
-        + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton))),
+        + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)))
+        + '</div>',
 });
 
 for (const [language, url] of Object.entries(routes.SERVICE_PATHS)) {
