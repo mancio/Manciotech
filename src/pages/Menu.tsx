@@ -1,6 +1,9 @@
 import '../App.css';
 import {useNavigate} from 'react-router-dom';
-import {KITCHEN_TOOLS, RECIPES, SCORE_COUNTER, STOCKS, TEMP, SERVICE_PATHS} from "../logic/Names";
+import {
+    HARMONO_GOOGLE_PLAY_URL, KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
+    RECIPES, SCORE_COUNTER, SERVICE_PATHS, STOCKS, TEMP,
+} from "../logic/Names";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {homeTranslations} from "../i18n/homeTranslations";
 
@@ -25,11 +28,19 @@ function TileGrid({tiles, labels}: {tiles: Tile[]; labels: {[K in TileKey]: read
     );
 }
 
+function SectionHeader({id, title, image}: {id: string; title: string; image: string}) {
+    return (
+        <header className="home-section-header">
+            <h2 id={id} className="section-title">{title}</h2>
+            <img src={image} alt="" width="600" height="400" decoding="async" />
+        </header>
+    );
+}
+
 function openExternal(url: string) {
     window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-const googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.manciotech.harmono_pattume';
 const androidApkUrl = 'https://github.com/mancio/harmonoPattume/releases/latest/download/harmonopattume.apk';
 const googlePlayBadgeBase = 'https://play.google.com/intl/en_us/badges/static/images/badges';
 
@@ -38,12 +49,12 @@ function Menu() {
     const {language}=useSiteLanguage();
     const t=homeTranslations[language];
 
-    const otherStuff: Tile[] = [
+    const browserTools: Tile[] = [
         {key: 'score', emoji: '🃏', go: () => navigate(SCORE_COUNTER)},
         {key: 'recipes', emoji: '🍝', go: () => navigate(RECIPES)},
         {key: 'kitchen', emoji: '🥖', go: () => navigate(KITCHEN_TOOLS)},
         {key: 'temp', emoji: '🌡️', go: () => navigate(TEMP)},
-        {key: 'lessons', emoji: '🧠', go: () => openExternal('https://karpathy-by-mancio-586e3f.gitlab.io')},
+        {key: 'lessons', emoji: '🧠', go: () => openExternal(KARPATHY_LESSONS_URL)},
     ];
 
     return (
@@ -54,7 +65,7 @@ function Menu() {
             </header>
 
             <section className="section" aria-labelledby="browser-tools-title">
-                <h2 id="browser-tools-title" className="section-title">{t.browserToolsHeading}</h2>
+                <SectionHeader id="browser-tools-title" title={t.browserToolsHeading} image="/home-browser-tools.webp"/>
                 <article className="tile stocks-card">
                     <figure className="stocks-chart">
                         <svg viewBox="0 0 160 88" width="160" height="88" aria-hidden="true">
@@ -72,10 +83,11 @@ function Menu() {
                         <a href={STOCKS} className="btn btn-primary">{t.stocksLink} <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
+                <TileGrid tiles={browserTools} labels={t.tiles}/>
             </section>
 
-            <section className="section" aria-labelledby="pii-remover-title">
-                <h2 id="pii-remover-title" className="section-title">{t.pcApp}</h2>
+            <section className="section" aria-labelledby="pc-app-title">
+                <SectionHeader id="pc-app-title" title={t.pcApp} image="/home-pc-app.webp"/>
                 <div className="tile pc-app-card">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon pc-app-icon" src="/mancio-pii-remover.svg" alt="" width="64" height="64" />
@@ -86,13 +98,13 @@ function Menu() {
                     </div>
                     <p className="tile-blurb">{t.piiDesc}</p>
                     <div className="hero-actions">
-                        <a className="btn btn-ghost" href="https://github.com/mancio/mancioPIIRemover" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
+                        <a className="btn btn-ghost" href={PII_REMOVER_URL} target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
                     </div>
                 </div>
             </section>
 
-            <section className="section" aria-labelledby="harmonopattume-title">
-                <h2 id="harmonopattume-title" className="section-title">{t.androidApp}</h2>
+            <section className="section" aria-labelledby="android-app-title">
+                <SectionHeader id="android-app-title" title={t.androidApp} image="/home-android-app.webp"/>
                 <div className="tile">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon" src="/harmono-pattume.png" alt="" width="56" height="56" />
@@ -100,7 +112,7 @@ function Menu() {
                     </div>
                     <span className="tile-blurb">{t.harmono}</span>
                     <div className="hero-actions">
-                        <a href={googlePlayUrl}>
+                        <a href={HARMONO_GOOGLE_PLAY_URL}>
                             <img
                                 src={`${googlePlayBadgeBase}/${language.toLowerCase()}_badge_web_generic.png`}
                                 alt={t.googlePlay}
@@ -113,11 +125,6 @@ function Menu() {
                         <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
                     </div>
                 </div>
-            </section>
-
-            <section className="section">
-                <h2 className="section-title">{t.toolsHeading}</h2>
-                <TileGrid tiles={otherStuff} labels={t.tiles}/>
             </section>
 
             <section className="section home-services" aria-labelledby="home-services-title">

@@ -13,6 +13,10 @@ export const TEMP = '/Temp';
 export const HOW_OLD = '/HowOld';
 export const STOCKS = '/stocks';
 
+export const KARPATHY_LESSONS_URL = 'https://karpathy-by-mancio-586e3f.gitlab.io';
+export const PII_REMOVER_URL = 'https://github.com/mancio/mancioPIIRemover';
+export const HARMONO_GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.manciotech.harmono_pattume';
+
 export const ENGLISH: Language = 'EN';
 export const ITALIAN: Language = 'IT';
 export const POLISH: Language = 'PL';

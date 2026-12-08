@@ -64,6 +64,7 @@ function writePage({url, title, description, content, lang = 'en', alternates = 
 }
 
 const heading = value => '<h1>' + escapeHtml(value) + '</h1>';
+const subheading = value => '<h2>' + escapeHtml(value) + '</h2>';
 const paragraph = value => '<p>' + escapeHtml(value) + '</p>';
 const list = (items, tag = 'ul') => '<' + tag + '>' + items.map(item => '<li>' + item + '</li>').join('') + '</' + tag + '>';
 
@@ -78,10 +79,18 @@ const tools = [
 writePage({
     url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: homeTranslations.EN.servicesIntro,
     image: '/manciotech-social-v2.jpg',
-    content: heading('MancioTech') + paragraph(homeTranslations.EN.servicesIntro)
-        + list([...Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)),
-            link(routes.RECIPES, 'Recipes'), ...tools.map(([url, title]) => link(url, title)), link(routes.STOCKS, homeTranslations.EN.stocksTitle)])
-        + '<h2>' + escapeHtml(homeTranslations.EN.browserToolsHeading) + '</h2>' + paragraph(homeTranslations.EN.stocksDescription),
+    content: heading('MancioTech') + paragraph(homeTranslations.EN.tagline)
+        + subheading(homeTranslations.EN.browserToolsHeading)
+        + list([link(routes.STOCKS, homeTranslations.EN.stocksTitle), link(routes.RECIPES, 'Recipes'),
+            ...tools.map(([url, title]) => link(url, title)),
+            link(routes.KARPATHY_LESSONS_URL, homeTranslations.EN.tiles.lessons[0])])
+        + paragraph(homeTranslations.EN.stocksDescription)
+        + subheading(homeTranslations.EN.pcApp) + link(routes.PII_REMOVER_URL, 'MancioPIIRemover')
+        + paragraph(homeTranslations.EN.piiDesc)
+        + subheading(homeTranslations.EN.androidApp) + link(routes.HARMONO_GOOGLE_PLAY_URL, 'Odpady w planie')
+        + paragraph(homeTranslations.EN.harmono)
+        + subheading(homeTranslations.EN.servicesTitle) + paragraph(homeTranslations.EN.servicesIntro)
+        + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton))),
 });
 
 for (const [language, url] of Object.entries(routes.SERVICE_PATHS)) {

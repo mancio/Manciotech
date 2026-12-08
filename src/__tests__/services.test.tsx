@@ -25,11 +25,11 @@ function renderServices(start="/") {
   );
 }
 
-test("services preview appears after Try my tools and navigates to the detailed page",()=>{
+test("services preview appears after the app sections and navigates to the detailed page",()=>{
   renderServices();
-  const tools=screen.getByRole("heading",{name:"Try my tools"});
+  const apps=screen.getByRole("heading",{name:"Android app"});
   const services=screen.getByRole("heading",{name:"Build smarter. Work better."});
-  expect(tools.compareDocumentPosition(services) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(apps.compareDocumentPosition(services) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:/Explore my AI services/}));
   expect(screen.getByRole("heading",{name:"AI that solves real problems."})).toBeInTheDocument();
   expect(screen.getByRole("heading",{name:"Wiki-LLM: a living knowledge base"})).toBeInTheDocument();

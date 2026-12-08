@@ -1,4 +1,4 @@
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import Menu from '../pages/Menu';
 import KitchenTools from '../pages/KitchenTools';
@@ -11,27 +11,36 @@ function renderHome() {
 beforeEach(() => localStorage.clear());
 
 test('home page shows language flags and current homepage sections', () => {
-    renderHome();
+    const {container} = renderHome();
     expect(screen.getByRole('heading', {name: 'Manciotech'})).toBeInTheDocument();
-    expect(screen.getByRole('heading', {name: 'Try my tools'})).toBeInTheDocument();
-    expect(screen.getByRole('heading', {name: 'Android app'})).toBeInTheDocument();
+    expect(screen.queryByRole('heading', {name: 'Try my tools'})).not.toBeInTheDocument();
+    const browserTools = within(screen.getByRole('region', {name: 'Browser tools'}));
+    const desktop = within(screen.getByRole('region', {name: 'PC app'}));
+    const android = within(screen.getByRole('region', {name: 'Android app'}));
+    expect(browserTools.getByRole('link', {name: 'View the stock screener'})).toHaveAttribute('href', '/stocks');
+    for (const tool of [/Score Counter/, /Recipes/, /Kitchen Tools/, /Smart temperature monitor/, /Karpathy Lessons/]) {
+        expect(browserTools.getByRole('button', {name: tool})).toBeInTheDocument();
+    }
+    expect(desktop.getByText('MancioPIIRemover')).toBeInTheDocument();
+    expect(android.getByText('Odpady w planie')).toBeInTheDocument();
+    expect(Array.from(container.querySelectorAll('.home-section-header img'), image => image.getAttribute('src')))
+        .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp']);
     expect(screen.getByRole('button', {name: 'Italiano'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'English'})).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', {name: 'Polski'})).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: /Recipes/})).toBeInTheDocument();
     expect(screen.queryByRole('link', {name: 'GitHub'})).not.toBeInTheDocument();
 });
 
 test('Italian and Polish flags translate homepage and save recipe preference', () => {
     renderHome();
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
-    expect(screen.getByRole('heading', {name: 'Prova i miei strumenti'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Strumenti da browser'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: /Ricette/})).toBeInTheDocument();
     expect(localStorage.getItem('manciotechSiteLanguage')).toBe('IT');
     expect(localStorage.getItem('currentLanguage')).toBe('IT');
 
     fireEvent.click(screen.getByRole('button', {name: 'Polski'}));
-    expect(screen.getByRole('heading', {name: 'Wypróbuj moje narzędzia'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Narzędzia w przeglądarce'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: /Przepisy/})).toBeInTheDocument();
     expect(localStorage.getItem('currentLanguage')).toBe('PL');
 });
@@ -40,7 +49,7 @@ test('selected language persists on reload', () => {
     localStorage.setItem('manciotechSiteLanguage', 'PL');
     renderHome();
     expect(screen.getByRole('button', {name: 'Polski'})).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('heading', {name: 'Wypróbuj moje narzędzia'})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Narzędzia w przeglądarce'})).toBeInTheDocument();
 });
 
 test('selected language follows navigation and remains switchable in tools', () => {
@@ -73,7 +82,7 @@ test('desktop AI app is above the Android app and has its own illustration', () 
     expect(screen.getByText('MancioPIIRemover')).toBeInTheDocument();
     expect(screen.getByText(/AI-powered · Runs locally/)).toBeInTheDocument();
     expect(container.querySelector('img[src="/mancio-pii-remover.svg"]')).toBeInTheDocument();
-    expect(screen.getByRole('link', {name: 'View project on GitHub'}))
+    expect(within(screen.getByRole('region', {name: 'PC app'})).getByRole('link', {name: 'View project on GitHub'}))
         .toHaveAttribute('href', 'https://github.com/mancio/mancioPIIRemover');
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
     expect(screen.getByRole('heading', {name: 'App PC'})).toBeInTheDocument();
