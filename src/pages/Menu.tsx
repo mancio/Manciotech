@@ -86,7 +86,7 @@ function Menu() {
                     </div>
                     <p className="tile-blurb">{t.piiDesc}</p>
                     <div className="hero-actions">
-                        <a className="btn btn-ghost" href="https://github.com/mancio/mancioPIIRemover" target="_blank" rel="noopener noreferrer">{t.piiGithub}</a>
+                        <a className="btn btn-ghost" href="https://github.com/mancio/mancioPIIRemover" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
                     </div>
                 </div>
             </section>
@@ -109,6 +109,7 @@ function Menu() {
                             />
                         </a>
                         <a className="btn btn-ghost" href={androidApkUrl}>{t.downloadApk}</a>
+                        <a className="btn btn-ghost" href="https://github.com/mancio/harmonoPattume" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
                     </div>
                 </div>
             </section>
