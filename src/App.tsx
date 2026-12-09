@@ -10,13 +10,14 @@ import {
     SERVICE_PATHS,
     RECIPES,
     SCORE_COUNTER,
-    TEMP
+    TEMP,
+    THEME_KEY,
 } from "./logic/Names";
-import {lazy, Suspense} from "react";
+import {lazy, Suspense, useLayoutEffect, useState} from "react";
 import AutoSnake from "./animation/AutoSnake";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
-import {SiteLanguageProvider, SiteLanguageSwitcher} from "./i18n/SiteLanguage";
+import {SiteLanguageProvider, SiteLanguageSwitcher, useSiteLanguage} from "./i18n/SiteLanguage";
 const Menu = lazy(() => import('./pages/Menu'));
 const Services = lazy(() => import('./pages/Services'));
 const Recipes = lazy(() => import('./pages/Recipes'));
@@ -29,15 +30,53 @@ const Temperature = lazy(() => import('./pages/Temperature'));
 const HowOld = lazy(() => import('./pages/HowOld'));
 
 
+const lightModeLabels = {EN: 'Light mode', IT: 'Tema chiaro', PL: 'Tryb jasny'};
+
+function ThemeSwitch({light, onToggle}: {light: boolean; onToggle: () => void}) {
+    const {language} = useSiteLanguage();
+
+    return (
+        <button type="button" className="theme-switch" role="switch" aria-checked={light} onClick={onToggle}>
+            <span className="theme-switch-track" aria-hidden="true"/>
+            {lightModeLabels[language]}
+        </button>
+    );
+}
+
 function App() {
+    const [light, setLight] = useState(() => {
+        try {
+            return localStorage.getItem(THEME_KEY) === 'light';
+        } catch {
+            return false;
+        }
+    });
+
+    useLayoutEffect(() => {
+        const root = document.documentElement;
+        root.dataset.theme = light ? 'light' : 'dark';
+        return () => { delete root.dataset.theme; };
+    }, [light]);
+
+    function toggleTheme() {
+        const nextLight = !light;
+        setLight(nextLight);
+        try {
+            localStorage.setItem(THEME_KEY, nextLight ? 'light' : 'dark');
+        } catch {}
+    }
+
     return (
         <div className="App">
-            <AutoSnake />
+            {!light && <AutoSnake />}
             <BrowserRouter>
                 <SiteLanguageProvider>
                     <CookieNotice />
                     <div className="frame">
-                        <SiteLanguageSwitcher />
+                        <header className="site-toolbar">
+                            <ThemeSwitch light={light} onToggle={toggleTheme}/>
+                            <SiteLanguageSwitcher />
+                        </header>
                         <ScrollToTop />
                         <Suspense fallback={<div>Loading...</div>}>
                         <Routes>
