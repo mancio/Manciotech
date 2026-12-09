@@ -63,7 +63,7 @@ export function SiteLanguageSwitcher() {
             if (recipe) navigate(getRecipeURLByIdAndLanguage(recipe.recipe.id,next),{replace:true});
         }
     }
-    return <nav className="home-language-switcher site-language-switcher" aria-label="Website language">
+    return <nav className="home-language-switcher" aria-label="Website language">
         {LANGUAGES.map(item=><button
             key={item.code} type="button"
             className={"home-language-button"+(language===item.code?" is-active":"")}

@@ -1,12 +1,13 @@
 import {Link} from 'react-router-dom';
 import {useSiteLanguage} from '../i18n/SiteLanguage';
 import {privacyTranslations} from '../i18n/privacyTranslations';
+import {THEME_KEY} from '../logic/Names';
 import '../components/CookieNotice.css';
 
 export function StorageDetails() {
     const {language} = useSiteLanguage();
     const t = privacyTranslations[language];
-    const names = ['manciotechStorageNotice (cookie)', 'manciotechSiteLanguage / currentLanguage (localStorage)', 'checkedIngredients (localStorage)', 'plnames / plscore (localStorage)'];
+    const names = ['manciotechStorageNotice (cookie)', 'manciotechSiteLanguage / currentLanguage (localStorage)', 'checkedIngredients (localStorage)', 'plnames / plscore (localStorage)', `${THEME_KEY} (localStorage)`];
     return <div className="storage-details">
         <p className="storage-badge">{t.badge}</p>
         <h2>{t.necessary}</h2><p>{t.explanation}</p><p>{t.local}</p>

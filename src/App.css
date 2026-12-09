@@ -13,6 +13,20 @@
   --accent-2: #ff5c5c;
 }
 
+:root[data-theme="light"] {
+  --bg: #fff;
+  --panel: #f5f6f8;
+  --panel-hover: #eceff4;
+  --border: #c9cdd5;
+  --text: #222630;
+  --muted: #505867;
+  --accent: #855000;
+}
+
+:root[data-theme="light"] body {
+  background-image: none;
+}
+
 .App {
   text-align: center;
   min-height: 100vh;
@@ -191,6 +205,10 @@ body {
   box-sizing: border-box;
 }
 
+:root[data-theme="light"] .site-footer {
+  background-color: var(--panel);
+}
+
 .site-footer a {
   color: var(--accent);
   text-decoration: none;
@@ -269,6 +287,10 @@ body {
 .btn-primary {
   background-color: var(--accent);
   color: #1a1a1a;
+}
+
+:root[data-theme="light"] .btn-primary {
+  color: #fff;
 }
 
 .btn-ghost {
@@ -643,17 +665,75 @@ details[open] > .home-category-button .home-category-chevron {
   .home-language-button:hover { transform: none; }
 }
 
-/* Language controls stay at the upper right on every routed page. */
-.site-language-switcher {
+:root[data-theme="light"] .home-language-button {
+  background-color: var(--panel);
+}
+:root[data-theme="light"] .home-language-button.is-active {
+  background-color: #fff0d6;
+}
+
+.site-toolbar {
   position: relative;
   z-index: 5;
-  padding-top: 18px;
-  padding-right: 8px;
-  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   max-width: 1120px;
+  margin: 0 auto;
+  padding-top: clamp(12px, 2vw, 18px);
 }
-@media (max-width: 600px) {
-  .site-language-switcher { padding-top: 12px; padding-right: 4px; }
+
+.site-toolbar .home-language-switcher {
+  margin-inline-start: auto;
+  padding: 0;
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font: 600 .875rem "Space Grotesk", sans-serif;
+  cursor: pointer;
+}
+
+.theme-switch:hover {
+  background: var(--panel-hover);
+}
+
+.theme-switch:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.theme-switch-track {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #505867;
+}
+
+.theme-switch-track::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-track {
+  justify-content: flex-end;
+  background: var(--accent);
 }
 
 /* Desktop privacy tool: illustrated icon and visible AI marker. */
@@ -683,6 +763,8 @@ details[open] > .home-category-button .home-category-chevron {
   letter-spacing: .02em;
 }
 .pc-ai-badge span { color: #71d9ff; font-size: 1.1em; }
+:root[data-theme="light"] .pc-ai-badge,
+:root[data-theme="light"] .pc-ai-badge span { color: #214f80; }
 .pc-app-card .tile-blurb { margin: 0; line-height: 1.6; }
 @media(max-width:600px) {
   .pc-app-icon { width: 56px; height: 56px; flex-basis: 56px; }
@@ -704,6 +786,10 @@ details[open] > .home-category-button .home-category-chevron {
 .home-services-pillars {display:flex;gap:11px;flex-wrap:wrap;margin:0 0 24px}
 .home-services-pillars span {padding:9px 12px;background:#263c41;border:1px solid #456b6d;border-radius:100px;color:#d7f6eb;font-size:.87rem}
 .home-services-button {font:700 1rem "Space Grotesk",sans-serif;display:inline-flex;align-items:center;gap:13px;background:#aae9d8;color:#142a2c;border:0;border-radius:100px;padding:13px 22px;cursor:pointer;transition:transform .15s}
+:root[data-theme="light"] .home-services { background: #edf8f5; border-color: #bad8d0; }
+:root[data-theme="light"] .home-services-eyebrow { color: #256558; }
+:root[data-theme="light"] .home-services-intro { color: var(--muted); }
+:root[data-theme="light"] .home-services-pillars span { background: #dcefe9; color: #214e46; border-color: #bad8d0; }
 .home-services-button:hover,.home-services-button:focus-visible {transform:translateY(-2px);background:#c1ffeb}
 @media (prefers-reduced-motion:reduce) {.home-services-button{transition:none}.home-services-button:hover{transform:none}}
 
