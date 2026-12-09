@@ -296,11 +296,12 @@ body {
   gap: 12px;
   box-sizing: border-box;
   width: 100%;
-  padding: 0 0 0 clamp(12px, 3vw, 24px);
+  padding: clamp(6px, 1vw, 10px);
+  padding-inline-start: clamp(12px, 3vw, 24px);
   border: 1px solid var(--border);
   border-radius: 16px;
-  background-color: #fff;
-  color: #000;
+  background-color: var(--panel);
+  color: var(--text);
   font-size: clamp(1.2rem, 3vw, 1.7rem);
   font-family: inherit;
   font-weight: 700;
@@ -313,6 +314,7 @@ body {
 .home-category-button[aria-expanded="true"],
 details[open] > .home-category-button {
   border-color: var(--accent);
+  background-color: var(--panel-hover);
 }
 
 .home-category-button:focus-visible,
@@ -334,8 +336,8 @@ details[open] > .home-category-button {
   width: .45em;
   height: .45em;
   margin: 0 3px 4px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
   transform: rotate(45deg);
 }
 
@@ -347,8 +349,11 @@ details[open] > .home-category-button .home-category-chevron {
 
 .home-category-button img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: auto;
+  border: 1px solid #626875;
+  border-radius: 10px;
 }
 
 .home-category-content {
