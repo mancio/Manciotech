@@ -85,7 +85,7 @@ function Menu() {
             </header>
 
             <HomeCategory id="browser-tools" title={t.browserToolsHeading} image="/home-browser-tools.webp">
-                <article className="tile stocks-card">
+                <a className="tile stocks-card" href={STOCKS} aria-labelledby="stocks-title" aria-describedby="stocks-description">
                     <figure className="stocks-chart">
                         <svg viewBox="0 0 160 88" width="160" height="88" aria-hidden="true">
                             <path d="M10 14v64h140M10 45h140" fill="none" stroke="#405464" strokeWidth="1"/>
@@ -97,11 +97,10 @@ function Menu() {
                         <figcaption>{t.stocksCaption}</figcaption>
                     </figure>
                     <div className="stocks-copy">
-                        <h3 className="tile-title">{t.stocksTitle}</h3>
-                        <p className="tile-blurb">{t.stocksDescription}</p>
-                        <a href={STOCKS} className="btn btn-primary">{t.stocksLink} <span aria-hidden="true">↗</span></a>
+                        <h3 id="stocks-title" className="tile-title">{t.stocksTitle}</h3>
+                        <p id="stocks-description" className="tile-blurb">{t.stocksDescription}</p>
                     </div>
-                </article>
+                </a>
                 <TileGrid tiles={browserTools} labels={t.tiles}/>
             </HomeCategory>
 
