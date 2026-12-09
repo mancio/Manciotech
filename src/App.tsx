@@ -68,7 +68,7 @@ function App() {
 
     return (
         <div className="App">
-            {!light && <AutoSnake />}
+            <AutoSnake />
             <BrowserRouter>
                 <SiteLanguageProvider>
                     <CookieNotice />

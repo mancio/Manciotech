@@ -12,6 +12,9 @@
   width: 100%;
   height: 100%;
 }
+:where([data-theme="light"]) .auto-snake-background {
+  opacity: 0.74;
+}
 @media (prefers-reduced-motion: reduce) {
   .auto-snake-background { opacity: 0.55; }
 }

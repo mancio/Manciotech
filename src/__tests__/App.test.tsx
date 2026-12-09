@@ -14,10 +14,17 @@ test('renders the app shell with the cookie notice', () => {
     expect(screen.getByText(/This site uses only storage/i)).toBeInTheDocument();
 });
 
-test('shows the automatic snake canvas instead of floating SVG pieces', () => {
+test('keeps the same background animation when switching themes', () => {
     const {container} = render(<App/>);
-    expect(container.querySelector('.auto-snake-background canvas')).toBeInTheDocument();
+    const canvas = container.querySelector('.auto-snake-background canvas');
+    const themeSwitch = screen.getByRole('switch', {name: 'Light mode'});
+    expect(canvas).toBeInTheDocument();
     expect(container.querySelector('.floater')).not.toBeInTheDocument();
+
+    fireEvent.click(themeSwitch);
+    expect(container.querySelector('.auto-snake-background canvas')).toBe(canvas);
+    fireEvent.click(themeSwitch);
+    expect(container.querySelector('.auto-snake-background canvas')).toBe(canvas);
 });
 
 test('switches between light and dark and remembers the selected theme', async () => {
