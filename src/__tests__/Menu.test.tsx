@@ -28,7 +28,11 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
     }
 
     fireEvent.click(categories[0]);
-    expect(browserTools.getByRole('link', {name: 'View the stock screener'})).toHaveAttribute('href', '/stocks');
+    const stockCard = browserTools.getByRole('link', {name: 'Stock screener'});
+    expect(stockCard).toHaveAttribute('href', '/stocks');
+    expect(within(stockCard).getByRole('figure')).toBeInTheDocument();
+    expect(stockCard).toHaveAccessibleDescription(/Explore stocks near price support/);
+    expect(browserTools.queryByRole('link', {name: 'View the stock screener'})).not.toBeInTheDocument();
     for (const tool of [/Score Counter/, /Recipes/, /Kitchen Tools/, /Smart temperature monitor/, /Karpathy Lessons/]) {
         expect(browserTools.getByRole('button', {name: tool})).toBeInTheDocument();
     }
