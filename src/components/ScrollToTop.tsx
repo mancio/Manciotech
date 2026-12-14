@@ -12,7 +12,7 @@ function ScrollToTop() {
     useEffect(() => {
         if (process.env.NODE_ENV !== 'production') return;
         const current = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-        if (current && current.pathname === window.location.pathname) return;
+        if (current && new URL(current.href).pathname === window.location.pathname) return;
         const controller = new AbortController();
         const key = window.location.pathname.slice(1).split('/').join('~') || 'index';
         fetch('/page-meta/' + key + '.json', {signal: controller.signal})
