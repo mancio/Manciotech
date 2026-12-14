@@ -14,7 +14,7 @@ function Fart(){
     return(
         <div>
             <div className='recipe-box'>
-                <h2>{tr("Fart for fun")}</h2>
+                <h1 style={{fontSize:"1.5em"}}>{tr("Fart for fun")}</h1>
                 <h3>💩 {tr("Click a button and listen a fart")} 💩</h3>
                 <img src={Poop} alt="Poop" width="100" height="100"/>
                 <div className="button-grid">

@@ -12,6 +12,8 @@ function Footer(){
     const tr=useT();
     return (
         <footer className="site-footer">
+            <a href="/">MancioTech</a>
+            <a href="/cookies">{privacyTranslations[language].policy}</a>
             <span>© {new Date().getFullYear()} · {tr("made with React and too much espresso")} ☕</span>
             <span className="site-footer-sep">·</span>
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>

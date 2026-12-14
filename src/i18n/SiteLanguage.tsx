@@ -31,7 +31,11 @@ function languageForPath(path: string): SiteLanguage | undefined {
 export function SiteLanguageProvider({children}:{children:ReactNode}) {
     const {pathname}=useLocation();
     const [preference,setValue]=useState<SiteLanguage>(storedLanguage);
-    const language = languageForPath(pathname) ?? preference;
+    let decodedPath = pathname;
+    try { decodedPath = decodeURIComponent(pathname); } catch { /* malformed URL */ }
+    const recipeLanguage = decodedPath.startsWith(RECIPES + "/")
+        ? findRecipeByUrl(decodedPath.slice(RECIPES.length + 1))?.language : undefined;
+    const language = languageForPath(pathname) ?? recipeLanguage ?? preference;
     function setLanguage(next:SiteLanguage) {
         setValue(next);
         try {

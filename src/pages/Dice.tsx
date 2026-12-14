@@ -42,7 +42,7 @@ function Dice(){
     return(
         <div>
             <div className='recipe-box'>
-                <h3>{tr("DiCe - Random number generator")}</h3>
+                <h1 style={{fontSize:"1.2em"}}>{tr("DiCe - Random number generator")}</h1>
                 <div className='border-frame'>
                     <BetterButton text={tr("6 Face - Throw it!")} click={()=>getNumber()}/>
                     <img

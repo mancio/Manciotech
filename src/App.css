@@ -827,3 +827,5 @@ details[open] > .home-category-button .home-category-chevron {
     max-width: 13rem;
   }
 }
+
+a.kitchen-recipe-card, a.home-services-button { text-decoration: none; }

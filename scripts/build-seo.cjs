@@ -20,6 +20,9 @@ const build = path.resolve(__dirname, '../build');
 const index = path.join(build, 'index.html');
 const template = fs.readFileSync(index, 'utf8');
 const sitemap = [];
+const {privacyTranslations: {EN: privacy}} = require('../src/i18n/privacyTranslations.ts');
+const metaDir = path.join(build, 'page-meta');
+fs.mkdirSync(metaDir, {recursive: true});
 
 function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -52,11 +55,13 @@ function writePage({url, title, description, content, lang = 'en', alternates = 
             .map(([key, value]) => '<meta property="' + key + '" content="' + escapeHtml(value) + '">'),
         schema ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>' : '',
     ].join('');
+    // Keep head tags in sync on client-side navigation without fetching another HTML document.
+    fs.writeFileSync(path.join(metaDir, (url === '/' ? 'index' : url.slice(1).replaceAll('/', '~')) + '.json'), JSON.stringify({metadata}));
     const html = template
         .replace(/<html lang="[^"]+">/, '<html lang="' + lang + '">')
         .replace(/<title>.*?<\/title>|<meta (?:name="description"|property="og:(?:title|description|image|url)")[^>]*>/g, '')
         .replace('</head>', () => metadata + '</head>')
-        .replace('<div id="root"></div>', () => '<div id="root"><main class="frame">' + content + '</main></div>');
+        .replace('<div id="root"></div>', () => '<div id="root"><main class="frame">' + content + (url === '/' ? '' : '<nav>' + link('/', 'MancioTech') + '</nav>') + '</main></div>');
     const file = url === '/' ? index : path.join(build, url.slice(1) + '.html');
     fs.mkdirSync(path.dirname(file), {recursive: true});
     fs.writeFileSync(file, html);
@@ -79,12 +84,13 @@ const tools = [
     [routes.SCORE_COUNTER, 'Card Score Counter', 'Keep score in Italian card games such as Briscola and Scopa.'],
     [routes.KITCHEN_TOOLS, 'Kitchen Tools', 'Calculate dough hydration and ingredient amounts.'],
     [routes.TEMP, 'Smart Temperature Monitor', 'View temperature and battery readings or try the labelled demo.'],
-    [routes.DICE, 'Dice Roller', 'Roll a virtual die.'],
-    [routes.FART, 'Sound Button', 'Play a sound effect.'],
-    [routes.HOW_OLD, 'Age Calculator', 'Calculate age from a birth date.'],
+    [routes.DICE, 'Dice Roller', 'Roll a six-sided die online for board games and quick random picks. Select Throw to roll again.'],
+    [routes.FART, 'Fart Soundboard', 'Play individual fart sounds, pick a random sound or start and stop the full soundboard.'],
+    [routes.HOW_OLD, 'Age Calculator', 'Enter your date of birth to calculate your current age with the MancioTech age calculator.'],
 ];
 writePage({
-    url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: homeTranslations.EN.servicesIntro,
+    url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: 'Explore MancioTech’s AI consulting and custom software services, browser tools, multilingual recipes and apps for Android and PC.',
+    schema: {'@context':'https://schema.org', '@type':'WebSite', name:'MancioTech', url:absolute('/')},
     image: '/manciotech-social-v2.jpg',
     content: '<div class="home">' + heading('MancioTech') + paragraph(homeTranslations.EN.tagline)
         + homeCategory(homeTranslations.EN.browserToolsHeading, '/home-browser-tools.webp',
@@ -120,6 +126,8 @@ for (const [url,title,description] of tools) {
     writePage({url,title: title + ' | MancioTech',description,content: heading(title) + paragraph(description)});
 }
 
+writePage({url:'/cookies', title:privacy.policy + ' | MancioTech', description:privacy.intro,
+    content:heading(privacy.policy) + paragraph(privacy.intro) + subheading(privacy.necessary) + paragraph(privacy.explanation)});
 const recipeLinks = [];
 for (const recipe of recipes) {
     const alternatePaths = {};
@@ -141,18 +149,27 @@ for (const recipe of recipes) {
         const description = {
             EN: 'Ingredients and step-by-step instructions for ', IT: 'Ingredienti e preparazione passo passo per ', PL: 'Składniki i przygotowanie krok po kroku: ',
         }[language] + recipeText.title + '.';
+        const steps = recipeText.steps.map((text, i) => {
+            const picture = findPictureUrl(recipe, language, i + 1);
+            return {'@type': 'HowToStep', text, url: absolute(url) + '#step-' + (i + 1),
+                ...(picture ? {image: absolute(picture)} : {})};
+        });
         const schema = image ? {
             '@context': 'https://schema.org', '@type': 'Recipe', name: recipeText.title, image: [absolute(image)],
             description, inLanguage: language.toLowerCase(), recipeYield: recipeText.servings,
             recipeIngredient: recipeText.ingredients,
-            recipeInstructions: recipeText.steps.map(text => ({'@type': 'HowToStep', text})),
+            url: absolute(url), recipeInstructions: steps,
         } : undefined;
         const labels = {EN:['Ingredients','Instructions'], IT:['Ingredienti','Preparazione'], PL:['Składniki','Przygotowanie']}[language];
         const content = heading(recipeText.title) + paragraph(recipeText.servings)
             + (image ? '<figure class="recipe-photo"><img class="recipe-img" src="' + escapeHtml(absolute(image)) + '" alt="' + escapeHtml(recipeText.title) + '">'
                 + (photoCaption ? '<figcaption>' + photoCaption + '</figcaption>' : '') + '</figure>' : '')
             + '<h2>' + labels[0] + '</h2>' + list(recipeText.ingredients.map(escapeHtml))
-            + '<h2>' + labels[1] + '</h2>' + list(recipeText.steps.map(escapeHtml), 'ol')
+            + '<h2>' + labels[1] + '</h2>' + '<ol>' + steps.map((step, i) =>
+                '<li id="step-' + (i + 1) + '">' + escapeHtml(step.text)
+                + (step.image ? '<img loading="lazy" class="recipe-img" src="' + escapeHtml(step.image) + '" alt="">' : '') + '</li>').join('') + '</ol>'
+            + (recipeText.notes ? paragraph(recipeText.notes) : '')
+            + link(routes.RECIPES, {EN:'Recipes', IT:'Ricette', PL:'Przepisy'}[language])
             + list(Object.keys(alternatePaths).map(code => link(alternatePaths[code], recipe.i18n[code].title)));
         writePage({url, title: recipeText.title + ' | MancioTech', description, lang: language.toLowerCase(), alternates: alternatePaths, image, schema, content});
         recipeLinks.push(link(url, recipeText.title));
@@ -161,7 +178,35 @@ for (const recipe of recipes) {
 
 writePage({url: routes.RECIPES, title: 'Recipes | MancioTech', description: 'Browse step-by-step recipes in English, Italian and Polish.', content: heading('Recipes') + list(recipeLinks)});
 fs.writeFileSync(path.join(build, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found | MancioTech</title><meta name="robots" content="noindex"><h1>Page not found</h1><p>' + link('/', 'Back to MancioTech') + '</p></html>');
-if (fs.existsSync(path.join(build, 'stocks.html'))) sitemap.push(absolute('/stocks'));
+const stocks = path.join(build, 'stocks.html');
+if (fs.existsSync(stocks)) {
+    const report = fs.readFileSync(stocks, 'utf8').replace(/<title>[^<]*<\/title>/i,
+        '<title>Stocks Near Support | MancioTech</title>'
+        + '<meta name="description" content="Browse the MancioTech stock screener report and compare stocks trading near support levels.">'
+        + '<link rel="canonical" href="' + absolute(routes.STOCKS) + '">');
+    fs.writeFileSync(stocks, report);
+    sitemap.push(absolute(routes.STOCKS));
+}
+const appPrivacy = '/apps/odpady-w-planie/privacy';
+if (fs.existsSync(path.join(build, appPrivacy.slice(1) + '.html'))) sitemap.push(absolute(appPrivacy));
+
+// Fail before Firebase deployment if any published URL loses essential metadata.
+if (new Set(sitemap).size !== sitemap.length) throw Error('Duplicate sitemap URL');
+for (const url of sitemap) {
+    const slug = decodeURIComponent(new URL(url).pathname.slice(1));
+    const page = fs.readFileSync(path.join(build, (slug || 'index') + '.html'), 'utf8');
+    const head = page.split('</head>', 1)[0];
+    if (!/<title>[^<]+<\/title>/i.test(head) || !head.includes('name="description"')
+        || !head.includes('rel="canonical" href="' + escapeHtml(url) + '"')
+        || /name="robots"[^>]*noindex/i.test(head) || !/<h1[ >]/i.test(page)) {
+        throw Error('Invalid generated SEO page: ' + url);
+    }
+    for (const [, json] of head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        for (const step of JSON.parse(json).recipeInstructions || []) {
+            if (!page.includes('id="' + new URL(step.url).hash.slice(1) + '"')) throw Error('Missing step: ' + step.url);
+        }
+    }
+}
 fs.writeFileSync(path.join(build, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + sitemap.map(url => '  <url><loc>' + escapeHtml(url) + '</loc></url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(build, 'robots.txt'), 'User-agent: *\nDisallow:\nSitemap: ' + absolute('/sitemap.xml') + '\n');

@@ -79,6 +79,11 @@ function RecipesGen() {
         localStorage.setItem(CHECKED_INGREDIENTS_KEY, JSON.stringify(checkedIngredients));
     }, [checkedIngredients]);
 
+    useEffect(() => {
+        const hash = window.location.hash;
+        if (/^#step-\d+$/.test(hash)) document.getElementById(hash.slice(1))?.scrollIntoView();
+    }, [recipeURLName]);
+
     if (!match) {
         return (
             <div className='recipe-box kitchen-recipe'>
@@ -115,7 +120,7 @@ function RecipesGen() {
     return (
         <div className='recipe-box kitchen-recipe'>
             <div className='title2'>
-                <h3>{translation.title}</h3>
+                <h1 style={{fontSize:"1.2em"}}>{translation.title}</h1>
             </div>
             {heroPhoto && (
                 <figure className="recipe-photo">
@@ -165,7 +170,7 @@ function RecipesGen() {
             {translation.steps.map((step, index) => {
                 const stepImage = findPictureUrl(recipe, language, index + 1);
                 return (
-                    <div key={index}>
+                    <div key={index} id={`step-${index + 1}`}>
                         <p style={{ textAlign: 'left' }}>{numberToEmoji(index + 1)} ➼ {step}</p>
                         {stepImage &&
                             <img className='recipe-img' src={stepImage} alt={`Step ${index + 1}`} />}
@@ -182,7 +187,7 @@ function RecipesGen() {
             {recipe.video && (
                 <div>
                     {separator}
-                    <h1>{tr("Link to video")}</h1>
+                    <h2>{tr("Link to video")}</h2>
                     <a href={recipe.video} target="_blank" rel="noopener noreferrer">
                         <img src={YouTubeLogo} alt={tr("Watch on YouTube")} width="100" />
                     </a>

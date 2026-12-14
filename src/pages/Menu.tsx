@@ -1,6 +1,5 @@
 import '../App.css';
 import {useState, type ReactNode} from 'react';
-import {useNavigate} from 'react-router-dom';
 import {
     HARMONO_GOOGLE_PLAY_URL, KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
     RECIPES, SCORE_COUNTER, SERVICE_PATHS, STOCKS, TEMP,
@@ -12,18 +11,18 @@ type TileKey = 'score' | 'recipes' | 'kitchen' | 'temp' | 'lessons';
 interface Tile {
     key: TileKey;
     emoji: string;
-    go: () => void;
+    href: string;
 }
 
 function TileGrid({tiles, labels}: {tiles: Tile[]; labels: {[K in TileKey]: readonly [string, string]}}) {
     return (
         <div className="tile-grid">
             {tiles.map(tile => (
-                <button key={tile.key} className="tile" onClick={tile.go}>
+                <a key={tile.key} className="tile" href={tile.href} {...(tile.key === "lessons" ? {target:"_blank", rel:"noopener noreferrer"} : {})}>
                     <span className="tile-emoji" aria-hidden="true">{tile.emoji}</span>
                     <span className="tile-title">{labels[tile.key][0]}</span>
                     <span className="tile-blurb">{labels[tile.key][1]}</span>
-                </button>
+                </a>
             ))}
         </div>
     );
@@ -57,24 +56,20 @@ function HomeCategory({id, title, image, children}: {id: string; title: string; 
     );
 }
 
-function openExternal(url: string) {
-    window.open(url, '_blank', 'noopener,noreferrer');
-}
 
 const androidApkUrl = 'https://github.com/mancio/harmonoPattume/releases/latest/download/harmonopattume.apk';
 const googlePlayBadgeBase = 'https://play.google.com/intl/en_us/badges/static/images/badges';
 
 function Menu() {
-    const navigate = useNavigate();
     const {language}=useSiteLanguage();
     const t=homeTranslations[language];
 
     const browserTools: Tile[] = [
-        {key: 'score', emoji: '🃏', go: () => navigate(SCORE_COUNTER)},
-        {key: 'recipes', emoji: '🍝', go: () => navigate(RECIPES)},
-        {key: 'kitchen', emoji: '🥖', go: () => navigate(KITCHEN_TOOLS)},
-        {key: 'temp', emoji: '🌡️', go: () => navigate(TEMP)},
-        {key: 'lessons', emoji: '🧠', go: () => openExternal(KARPATHY_LESSONS_URL)},
+        {key: 'score', emoji: '🃏', href: SCORE_COUNTER},
+        {key: 'recipes', emoji: '🍝', href: RECIPES},
+        {key: 'kitchen', emoji: '🥖', href: KITCHEN_TOOLS},
+        {key: 'temp', emoji: '🌡️', href: TEMP},
+        {key: 'lessons', emoji: '🧠', href: KARPATHY_LESSONS_URL},
     ];
 
     return (
@@ -152,7 +147,7 @@ function Menu() {
                     <span>✦ {t.servicesConsult}</span>
                     <span>📚 {t.servicesWiki}</span>
                 </div>
-                <button type="button" className="home-services-button" onClick={() => navigate(SERVICE_PATHS[language])}>{t.servicesButton} <span aria-hidden="true">↗</span></button>
+                <a className="home-services-button" href={SERVICE_PATHS[language]}>{t.servicesButton} <span aria-hidden="true">↗</span></a>
             </section>
         </div>
     );

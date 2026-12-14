@@ -39,9 +39,9 @@ function Recipes() {
         setFilteredRecipes(sortArrayOfStringsAlphabetically(getRecipesByLangText(selectedLanguage, searchTerm)));
     }, [selectedLanguage, searchTerm]);
 
-    const openRecipe = (title: string) => {
+    const recipeUrl = (title: string) => {
         const recipe = recipes.find(entry => entry.i18n[selectedLanguage].title === title);
-        if (recipe) navigate(getRecipeURLByIdAndLanguage(recipe.id, selectedLanguage));
+        return recipe ? getRecipeURLByIdAndLanguage(recipe.id, selectedLanguage) : undefined;
     };
 
     return (
@@ -84,13 +84,12 @@ function Recipes() {
                     {filteredRecipes.length > 0 ? (
                         <div className="kitchen-recipe-grid">
                             {filteredRecipes.map((recipe, index) => (
-                                <button className="kitchen-recipe-card" type="button" key={recipe}
-                                    onClick={() => openRecipe(recipe)}>
+                                <a className="kitchen-recipe-card" key={recipe} href={recipeUrl(recipe)}>
                                     <span className="kitchen-card-number">{String(index + 1).padStart(2, "0")}</span>
                                     <span className="kitchen-card-icon" aria-hidden="true">🍽️</span>
                                     <span className="kitchen-card-name">{recipe}</span>
                                     <span className="kitchen-card-action" aria-hidden="true">{tr("View recipe")} ↗</span>
-                                </button>
+                                </a>
                             ))}
                         </div>
                     ) : (
