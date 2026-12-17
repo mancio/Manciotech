@@ -59,6 +59,7 @@ import {biscottiBurroAlbumi} from './BiscottiBurroAlbumi';
 import {polpettoneSugoPressione} from './PolpettoneSugoPressione';
 
 import {spezzatinoPatate} from './SpezzatinoPatate';
+import {pestoAllaGenovese} from './PestoAllaGenovese';
 
 export * from './types';
 
@@ -119,6 +120,7 @@ export const recipes: readonly Recipe[] = [
     biscottiBurroAlbumi,
     polpettoneSugoPressione,
     spezzatinoPatate,
+    pestoAllaGenovese,
 ];
 
 export const recipesById: ReadonlyMap<number, Recipe> = new Map(recipes.map(r => [r.id, r]));
