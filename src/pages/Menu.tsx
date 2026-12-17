@@ -1,7 +1,7 @@
 import '../App.css';
 import {useState, type ReactNode} from 'react';
 import {
-    HARMONO_GOOGLE_PLAY_URL, KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
+    KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
     RECIPES, SCORE_COUNTER, SERVICE_PATHS, STOCKS, TEMP,
 } from "../logic/Names";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
@@ -58,7 +58,6 @@ function HomeCategory({id, title, image, children}: {id: string; title: string; 
 
 
 const androidApkUrl = 'https://github.com/mancio/harmonoPattume/releases/latest/download/harmonopattume.apk';
-const googlePlayBadgeBase = 'https://play.google.com/intl/en_us/badges/static/images/badges';
 
 function Menu() {
     const {language}=useSiteLanguage();
@@ -116,33 +115,26 @@ function Menu() {
             </HomeCategory>
 
             <HomeCategory id="android-app" title={t.androidApp} image="/home-android-app.webp">
-                <div className="tile">
+                <article className="tile" aria-labelledby="odpady-app-title">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon" src="/harmono-pattume.png" alt="" width="56" height="56" />
-                        <span className="tile-title">Odpady w planie</span>
+                        <h3 id="odpady-app-title" className="tile-title">Odpady w planie</h3>
                     </div>
                     <span className="tile-blurb">{t.harmono}</span>
+                    <span className="game-platform">{t.androidComingSoon}</span>
                     <div className="hero-actions">
-                        <a href={HARMONO_GOOGLE_PLAY_URL}>
-                            <img
-                                src={`${googlePlayBadgeBase}/${language.toLowerCase()}_badge_web_generic.png`}
-                                alt={t.googlePlay}
-                                width="180"
-                                height="70"
-                            />
-                        </a>
                         <a className="btn btn-ghost" href={androidApkUrl}>{t.downloadApk}</a>
                         <a className="btn btn-ghost" href="https://github.com/mancio/harmonoPattume" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
                         <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
                     </div>
-                </div>
+                </article>
                 <article className="tile segnapunti-app-card" aria-labelledby="segnapunti-app-title">
                     <div className="harmono-app-heading">
                         <img className="harmono-app-icon" src="/segnapunti.svg" alt="" width="56" height="56" />
                         <h3 id="segnapunti-app-title" className="tile-title">Segnapunti</h3>
                     </div>
                     <p className="tile-blurb">{t.segnapuntiDescription}</p>
-                    <span className="game-platform">{t.segnapuntiStatus}</span>
+                    <span className="game-platform">{t.androidComingSoon}</span>
                 </article>
             </HomeCategory>
 

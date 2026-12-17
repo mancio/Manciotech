@@ -119,14 +119,20 @@ test('desktop AI app is above the Android app and has its own illustration', () 
     expect(screen.getByText(/AI · Działa lokalnie/)).toBeInTheDocument();
 });
 
-test('Segnapunti Android is presented as coming soon without download links', () => {
+test('Android apps are presented as coming soon to Google Play', () => {
     renderHome();
     fireEvent.click(screen.getByRole('button', {name: 'Android app'}));
     const app = within(screen.getByRole('article', {name: 'Segnapunti'}));
     expect(app.getByText('Coming soon to Google Play')).toBeVisible();
     expect(app.queryByRole('link')).not.toBeInTheDocument();
+    const odpady = within(screen.getByRole('article', {name: 'Odpady w planie'}));
+    expect(odpady.getByText('Coming soon to Google Play')).toBeVisible();
+    expect(odpady.queryByRole('link', {name: 'Get it on Google Play'})).not.toBeInTheDocument();
+    expect(odpady.getByRole('link', {name: 'Download APK (ARM64)'})).toBeVisible();
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
     expect(app.getByText('Presto su Google Play')).toBeVisible();
+    expect(odpady.getByText('Presto su Google Play')).toBeVisible();
     fireEvent.click(screen.getByRole('button', {name: 'Polski'}));
     expect(app.getByText('Wkrótce w Google Play')).toBeVisible();
+    expect(odpady.getByText('Wkrótce w Google Play')).toBeVisible();
 });

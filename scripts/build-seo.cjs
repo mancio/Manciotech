@@ -101,8 +101,8 @@ writePage({
         + homeCategory(homeTranslations.EN.pcApp, '/home-pc-app.webp',
             link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(homeTranslations.EN.piiDesc))
         + homeCategory(homeTranslations.EN.androidApp, '/home-android-app.webp',
-            link(routes.HARMONO_GOOGLE_PLAY_URL, 'Odpady w planie') + paragraph(homeTranslations.EN.harmono)
-            + subheading('Segnapunti') + paragraph(homeTranslations.EN.segnapuntiDescription) + paragraph(homeTranslations.EN.segnapuntiStatus))
+            subheading('Odpady w planie') + paragraph(homeTranslations.EN.harmono) + paragraph(homeTranslations.EN.androidComingSoon)
+            + subheading('Segnapunti') + paragraph(homeTranslations.EN.segnapuntiDescription) + paragraph(homeTranslations.EN.androidComingSoon))
         + subheading(homeTranslations.EN.servicesTitle) + paragraph(homeTranslations.EN.servicesIntro)
         + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)))
         + '</div>',
