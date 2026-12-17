@@ -136,6 +136,14 @@ function Menu() {
                         <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
                     </div>
                 </div>
+                <article className="tile segnapunti-app-card" aria-labelledby="segnapunti-app-title">
+                    <div className="harmono-app-heading">
+                        <img className="harmono-app-icon" src="/segnapunti.svg" alt="" width="56" height="56" />
+                        <h3 id="segnapunti-app-title" className="tile-title">Segnapunti</h3>
+                    </div>
+                    <p className="tile-blurb">{t.segnapuntiDescription}</p>
+                    <span className="game-platform">{t.segnapuntiStatus}</span>
+                </article>
             </HomeCategory>
 
             <section className="section home-services" aria-labelledby="home-services-title">

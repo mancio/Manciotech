@@ -118,3 +118,15 @@ test('desktop AI app is above the Android app and has its own illustration', () 
     expect(screen.getByRole('heading', {name: 'Aplikacja na PC'})).toBeInTheDocument();
     expect(screen.getByText(/AI · Działa lokalnie/)).toBeInTheDocument();
 });
+
+test('Segnapunti Android is presented as coming soon without download links', () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', {name: 'Android app'}));
+    const app = within(screen.getByRole('article', {name: 'Segnapunti'}));
+    expect(app.getByText('Coming soon to Google Play')).toBeVisible();
+    expect(app.queryByRole('link')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
+    expect(app.getByText('Presto su Google Play')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', {name: 'Polski'}));
+    expect(app.getByText('Wkrótce w Google Play')).toBeVisible();
+});

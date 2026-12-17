@@ -413,6 +413,22 @@ details[open] > .home-category-button .home-category-chevron {
   background-color: var(--panel-hover);
 }
 
+.segnapunti-app-card {
+  margin-top: 14px;
+  cursor: default;
+}
+
+.segnapunti-app-card:hover {
+  transform: none;
+  border-color: var(--border);
+  background-color: var(--panel);
+}
+
+.segnapunti-app-card .tile-title,
+.segnapunti-app-card .tile-blurb {
+  margin: 0;
+}
+
 .tile-emoji {
   font-size: 1.8rem;
 }
