@@ -13,7 +13,7 @@
 
 ## Run the website locally
 
-Use Node.js 20 and npm to match GitHub Actions. From the repository root, run:
+Use Node.js 24 and npm to match the website deployment workflows. From the repository root, run:
 
 ```sh
 npm install
