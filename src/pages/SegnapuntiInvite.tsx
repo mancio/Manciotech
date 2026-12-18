@@ -2,12 +2,10 @@ import {useState} from "react";
 import type {FormEvent} from "react";
 import {Link} from "react-router-dom";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
-import {segnapuntiInviteTranslations} from "../i18n/segnapuntiInviteTranslations";
+import {segnapuntiInviteTranslations, segnapuntiScreenshots} from "../i18n/segnapuntiInviteTranslations";
 import {SEGNAPUNTI_TEST_PATHS} from "../logic/Names";
 import {CONTACT_EMAIL, sendContactMessage} from "../logic/contact";
 import "./SegnapuntiInvite.css";
-
-const screenshots = ["calculator", "scanner", "scoreboard"];
 
 export default function SegnapuntiInvite() {
     const {language, setLanguage} = useSiteLanguage();
@@ -68,15 +66,15 @@ export default function SegnapuntiInvite() {
                         {status === "success" && <p className="segnapunti-invite-success" role="status">{t.success}</p>}
                         {(status === "invalid" || status === "error") &&
                             <p className="segnapunti-invite-error" role="alert">{status === "invalid" ? t.invalid : t.error}
-                                {status === "error" && <> <a href={"mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Segnapunti · candidatura tester") + "&body=" + encodeURIComponent(message.trim())}>{t.fallback}</a></>}
                             </p>}
+                        <p className="segnapunti-invite-direct-email">{t.directEmail} <a href={"mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Segnapunti · candidatura tester") + "&body=" + encodeURIComponent(message.trim())}>{CONTACT_EMAIL}</a>.</p>
                     </form>
                 </section>
             </div>
             <section className="segnapunti-invite-gallery">
                 <h2>{t.galleryTitle}</h2>
                 <div className="segnapunti-invite-shots">
-                    {screenshots.map((shot, index) => <figure key={shot}>
+                    {segnapuntiScreenshots.map((shot, index) => <figure key={shot}>
                         <img src={"/segnapunti/" + shot + ".jpg"} alt={t.screenshots[index]} width="540" height="1200" loading="lazy"/>
                         <figcaption>{t.screenshots[index]}</figcaption>
                     </figure>)}

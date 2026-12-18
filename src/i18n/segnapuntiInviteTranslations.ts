@@ -1,3 +1,5 @@
+export const segnapuntiScreenshots = ["calculator", "briscola", "scanner", "scoreboard"] as const;
+
 export const segnapuntiInviteTranslations = {
     IT: {
         title: "Prova Segnapunti in anteprima",
@@ -13,10 +15,10 @@ export const segnapuntiInviteTranslations = {
         sending: "Invio in corso…",
         invalid: "Inserisci un indirizzo email valido nel messaggio.",
         success: "Candidatura inviata! Ti contatterò per il test. Grazie per la disponibilità.",
-        error: "Non è stato possibile inviare la candidatura. Riprova tra poco oppure inviala direttamente per email.",
-        fallback: "Apri il programma di posta",
+        error: "Non è stato possibile confermare l’invio della candidatura. Puoi contattarmi direttamente per email.",
+        directEmail: "Se il form non funziona, scrivimi a",
         galleryTitle: "Segnapunti in azione",
-        screenshots: ["Calcolatore della Scopa e della primiera", "Scansione delle carte con la fotocamera", "Tabellone dei giocatori"],
+        screenshots: ["Calcolatore della Scopa e della primiera", "Calcolatore dei punti della Briscola", "Scansione delle carte con la fotocamera", "Tabellone dei giocatori"],
         back: "Scopri gli altri miei progetti",
     },
     EN: {
@@ -33,10 +35,10 @@ export const segnapuntiInviteTranslations = {
         sending: "Sending…",
         invalid: "Please include a valid email address in your message.",
         success: "Application sent! I’ll contact you about the test. Thank you for volunteering.",
-        error: "Your application could not be sent. Please try again shortly or send it directly by email.",
-        fallback: "Open your email app",
+        error: "We could not confirm that your application was sent. You can contact me directly by email.",
+        directEmail: "If the form isn't working, email me at",
         galleryTitle: "Segnapunti in action",
-        screenshots: ["Scopa and primiera calculator", "Card scanning with the camera", "Player scoreboard"],
+        screenshots: ["Scopa and primiera calculator", "Briscola score calculator", "Card scanning with the camera", "Player scoreboard"],
         back: "Discover my other projects",
     },
     PL: {
@@ -53,10 +55,10 @@ export const segnapuntiInviteTranslations = {
         sending: "Wysyłanie…",
         invalid: "Podaj prawidłowy adres e-mail w wiadomości.",
         success: "Zgłoszenie wysłane! Skontaktuję się z Tobą w sprawie testów. Dziękuję za chęć udziału.",
-        error: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie za chwilę lub wyślij je bezpośrednio e-mailem.",
-        fallback: "Otwórz aplikację pocztową",
+        error: "Nie udało się potwierdzić wysłania zgłoszenia. Możesz skontaktować się ze mną bezpośrednio e-mailem.",
+        directEmail: "Jeśli formularz nie działa, napisz do mnie na adres",
         galleryTitle: "Segnapunti w akcji",
-        screenshots: ["Kalkulator Scopa i primiera", "Skanowanie kart aparatem", "Tablica wyników graczy"],
+        screenshots: ["Kalkulator Scopa i primiera", "Kalkulator punktów Briscola", "Skanowanie kart aparatem", "Tablica wyników graczy"],
         back: "Odkryj moje pozostałe projekty",
     },
 } as const;

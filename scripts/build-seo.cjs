@@ -13,7 +13,8 @@ const {recipes, LANGUAGES} = require('../src/data/recipes/index.ts');
 const {getRecipeURLByIdAndLanguage, findRecipeByUrl, findPictureUrl, getPictures} = require('../src/logic/recipes.ts');
 const {servicesTranslations} = require('../src/i18n/servicesTranslations.ts');
 const {homeTranslations} = require('../src/i18n/homeTranslations.ts');
-const {segnapuntiInviteTranslations} = require('../src/i18n/segnapuntiInviteTranslations.ts');
+const {segnapuntiInviteTranslations, segnapuntiScreenshots} = require('../src/i18n/segnapuntiInviteTranslations.ts');
+const {CONTACT_EMAIL} = require('../src/logic/contact.ts');
 
 const origin = 'https://manciotech.net';
 const arcadeArtwork = '/ai-arcade.jpg';
@@ -134,7 +135,8 @@ for (const [language, url] of Object.entries(routes.SEGNAPUNTI_TEST_PATHS)) {
             + list(copy.features.map(escapeHtml)) + paragraph(copy.invitation)
             + subheading(copy.formTitle) + paragraph(copy.formLabel)
             + subheading(copy.galleryTitle)
-            + ['calculator', 'scanner', 'scoreboard'].map((shot, i) =>
+            + '<p>' + escapeHtml(copy.directEmail) + ' ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '.</p>'
+            + segnapuntiScreenshots.map((shot, i) =>
                 '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="600" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')
             + link('/', copy.back)
             + list(Object.keys(routes.SEGNAPUNTI_TEST_PATHS).map(code => link(routes.SEGNAPUNTI_TEST_PATHS[code], segnapuntiInviteTranslations[code].title))),

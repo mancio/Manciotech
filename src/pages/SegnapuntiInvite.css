@@ -35,11 +35,12 @@
 .segnapunti-invite-success { background: #20533c; }
 .segnapunti-invite-error { background: #663b32; }
 .segnapunti-invite-gallery { margin: 45px 0 30px; border-top: 1px solid #8e774a; padding-top: 22px; }
-.segnapunti-invite-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 30px); }
+.segnapunti-invite-shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 3vw, 30px); }
 .segnapunti-invite-shots figure { margin: 0; min-width: 0; text-align: center; }
 .segnapunti-invite-shots img { display: block; width: 100%; max-width: 270px; height: auto; margin: auto; border: 1px solid #b99a61; border-radius: 15px; }
 .segnapunti-invite-shots figcaption { color: var(--cream); font-size: .93rem; line-height: 1.45; margin-top: 12px; }
 .segnapunti-invite-return { background: transparent; color: var(--gold); }
-@media (max-width: 740px) { .segnapunti-invite-hero { grid-template-columns: 1fr; } }
+@media (max-width: 740px) { .segnapunti-invite-hero { grid-template-columns: 1fr; } .segnapunti-invite-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .segnapunti-invite-shots { grid-template-columns: 1fr; gap: 24px; } }
-.segnapunti-invite-error a { color: #ffe2a5; text-decoration: underline; font-weight: 600; }
+.segnapunti-invite-direct-email { margin: 0; font-size: .9rem; }
+.segnapunti-invite-direct-email a { color: #ffe2a5; text-decoration: underline; font-weight: 600; overflow-wrap: anywhere; }

@@ -3,6 +3,7 @@ import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {SiteLanguageProvider, SiteLanguageSwitcher} from '../i18n/SiteLanguage';
 import {SEGNAPUNTI_TEST_PATHS} from '../logic/Names';
 import SegnapuntiInvite from '../pages/SegnapuntiInvite';
+import {sendContactMessage} from '../logic/contact';
 
 function renderInvite() {
     return render(<MemoryRouter initialEntries={['/it/segnapunti-test']}>
@@ -22,6 +23,8 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     expect(screen.getByRole('heading', {name:'Prova Segnapunti in anteprima'})).toBeVisible();
     expect(screen.getByRole('button', {name:'Italiano'})).toHaveAttribute('aria-pressed','true');
     expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/');
+    expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
+    expect(screen.getByRole('img', {name:'Calcolatore dei punti della Briscola'})).toHaveAttribute('src','/segnapunti/briscola.jpg');
     fireEvent.click(screen.getByRole('button', {name:'Polski'}));
     expect(screen.getByRole('heading', {name:'Wypróbuj Segnapunti przed premierą'})).toBeVisible();
 });
@@ -48,6 +51,21 @@ test('offers a prefilled direct email when the delivery service fails', async ()
     fireEvent.change(screen.getByRole('textbox'), {target:{value:'tester@example.com Mi interessa!'}});
     fireEvent.click(screen.getByRole('button', {name:'Invia candidatura'}));
     expect(await screen.findByRole('alert')).toHaveTextContent('Non è stato possibile');
-    expect(screen.getByRole('link',{name:'Apri il programma di posta'})).toHaveAttribute('href',
+    expect(screen.getByRole('link',{name:'andrea@manciotech.net'})).toHaveAttribute('href',
         'mailto:andrea@manciotech.net?subject=' + encodeURIComponent('Segnapunti · candidatura tester') + '&body=' + encodeURIComponent('tester@example.com Mi interessa!'));
+});
+
+test('stops waiting for an unresponsive email service after 30 seconds', async () => {
+    jest.useFakeTimers();
+    try {
+        global.fetch = jest.fn((_url, options) => new Promise((_resolve, reject) => {
+            options?.signal?.addEventListener('abort', () => reject(new Error('Aborted')));
+        }));
+        const submission = sendContactMessage({message:'Test'});
+        const rejection = expect(submission).rejects.toThrow('Aborted');
+        jest.advanceTimersByTime(30000);
+        await rejection;
+    } finally {
+        jest.useRealTimers();
+    }
 });
