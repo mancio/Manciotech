@@ -42,3 +42,4 @@
 .segnapunti-invite-return { background: transparent; color: var(--gold); }
 @media (max-width: 740px) { .segnapunti-invite-hero { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .segnapunti-invite-shots { grid-template-columns: 1fr; gap: 24px; } }
+.segnapunti-invite-error a { color: #ffe2a5; text-decoration: underline; font-weight: 600; }

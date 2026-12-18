@@ -41,3 +41,13 @@ test('validates free text and sends application to the existing email service', 
         body:expect.stringContaining('tester@example.com'),
     }));
 });
+
+test('offers a prefilled direct email when the delivery service fails', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ok:false,json:async()=>({success:false})});
+    renderInvite();
+    fireEvent.change(screen.getByRole('textbox'), {target:{value:'tester@example.com Mi interessa!'}});
+    fireEvent.click(screen.getByRole('button', {name:'Invia candidatura'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Non è stato possibile');
+    expect(screen.getByRole('link',{name:'Apri il programma di posta'})).toHaveAttribute('href',
+        'mailto:andrea@manciotech.net?subject=' + encodeURIComponent('Segnapunti · candidatura tester') + '&body=' + encodeURIComponent('tester@example.com Mi interessa!'));
+});

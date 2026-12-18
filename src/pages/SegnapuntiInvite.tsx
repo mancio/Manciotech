@@ -4,7 +4,7 @@ import {Link} from "react-router-dom";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {segnapuntiInviteTranslations} from "../i18n/segnapuntiInviteTranslations";
 import {SEGNAPUNTI_TEST_PATHS} from "../logic/Names";
-import {sendContactMessage} from "../logic/contact";
+import {CONTACT_EMAIL, sendContactMessage} from "../logic/contact";
 import "./SegnapuntiInvite.css";
 
 const screenshots = ["calculator", "scanner", "scoreboard"];
@@ -67,7 +67,9 @@ export default function SegnapuntiInvite() {
                         </button>
                         {status === "success" && <p className="segnapunti-invite-success" role="status">{t.success}</p>}
                         {(status === "invalid" || status === "error") &&
-                            <p className="segnapunti-invite-error" role="alert">{status === "invalid" ? t.invalid : t.error}</p>}
+                            <p className="segnapunti-invite-error" role="alert">{status === "invalid" ? t.invalid : t.error}
+                                {status === "error" && <> <a href={"mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Segnapunti · candidatura tester") + "&body=" + encodeURIComponent(message.trim())}>{t.fallback}</a></>}
+                            </p>}
                     </form>
                 </section>
             </div>
