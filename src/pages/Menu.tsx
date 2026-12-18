@@ -2,7 +2,7 @@ import '../App.css';
 import {useState, type ReactNode} from 'react';
 import {
     KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
-    RECIPES, SCORE_COUNTER, SERVICE_PATHS, STOCKS, TEMP,
+    RECIPES, SCORE_COUNTER, SERVICE_PATHS, SEGNAPUNTI_TEST_PATHS, STOCKS, TEMP,
 } from "../logic/Names";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {homeTranslations} from "../i18n/homeTranslations";
@@ -134,7 +134,10 @@ function Menu() {
                         <h3 id="segnapunti-app-title" className="tile-title">Segnapunti</h3>
                     </div>
                     <p className="tile-blurb">{t.segnapuntiDescription}</p>
-                    <span className="game-platform">{t.androidComingSoon}</span>
+                    <span className="game-platform">{t.segnapuntiStatus}</span>
+                    <div className="hero-actions">
+                        <a className="btn btn-ghost segnapunti-invite-button" href={SEGNAPUNTI_TEST_PATHS[language]}>{t.segnapuntiInvite}</a>
+                    </div>
                 </article>
             </HomeCategory>
 

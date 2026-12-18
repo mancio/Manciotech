@@ -1,0 +1,44 @@
+.segnapunti-invite {
+    --gold: #efca81;
+    --cream: #f7f2e7;
+    color: var(--cream);
+    background: #102a22;
+    border: 1px solid #a68a51;
+    border-radius: 24px;
+    max-width: 1080px;
+    margin: 20px auto 50px;
+    padding: clamp(18px, 4vw, 42px);
+    text-align: left;
+}
+.segnapunti-invite h1, .segnapunti-invite h2 { color: var(--gold); line-height: 1.15; margin: 12px 0 22px; }
+.segnapunti-invite h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -.03em; }
+.segnapunti-invite h2 { font-size: clamp(1.3rem, 3vw, 2rem); }
+.segnapunti-invite p, .segnapunti-invite li { color: var(--cream); line-height: 1.65; }
+.segnapunti-invite-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(18px, 4vw, 44px); align-items: start; }
+.segnapunti-invite-icon { display: block; border-radius: 20px; }
+.segnapunti-invite ul { padding-inline-start: 22px; }
+.segnapunti-invite li { margin: 8px 0; }
+.segnapunti-invite li::marker { color: var(--gold); }
+.segnapunti-invite-contact { background: #173c30; border: 1px solid #b99a61; border-radius: 18px; padding: clamp(18px, 3vw, 28px); }
+.segnapunti-invite-contact h2 { margin-top: 0; }
+.segnapunti-invite-contact form { display: flex; flex-direction: column; gap: 14px; }
+.segnapunti-invite-contact label { font-weight: 600; color: var(--cream); }
+.segnapunti-invite-contact textarea { box-sizing: border-box; width: 100%; min-height: 150px; padding: 14px; resize: vertical; font: inherit; color: var(--cream); background: #0e251d; border: 1px solid #ad945e; border-radius: 12px; }
+.segnapunti-invite-contact textarea::placeholder { color: #b6c6b8; }
+.segnapunti-invite-privacy { font-size: .86rem; margin: 0; }
+.segnapunti-invite-privacy a { color: var(--gold); text-decoration: underline; }
+.segnapunti-invite-submit, .segnapunti-invite-return { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border: 1px solid var(--gold); border-radius: 12px; background: var(--gold); color: #102a22; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.segnapunti-invite-submit:hover, .segnapunti-invite-return:hover { background: #ffe2a5; color: #102a22; }
+.segnapunti-invite-submit:disabled { opacity: .7; cursor: wait; }
+.segnapunti-invite :is(a, button, textarea):focus-visible { outline: 3px solid #fff0ba; outline-offset: 3px; }
+.segnapunti-invite-success, .segnapunti-invite-error { border-radius: 8px; padding: 12px; margin: 0; }
+.segnapunti-invite-success { background: #20533c; }
+.segnapunti-invite-error { background: #663b32; }
+.segnapunti-invite-gallery { margin: 45px 0 30px; border-top: 1px solid #8e774a; padding-top: 22px; }
+.segnapunti-invite-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 3vw, 30px); }
+.segnapunti-invite-shots figure { margin: 0; min-width: 0; text-align: center; }
+.segnapunti-invite-shots img { display: block; width: 100%; max-width: 270px; height: auto; margin: auto; border: 1px solid #b99a61; border-radius: 15px; }
+.segnapunti-invite-shots figcaption { color: var(--cream); font-size: .93rem; line-height: 1.45; margin-top: 12px; }
+.segnapunti-invite-return { background: transparent; color: var(--gold); }
+@media (max-width: 740px) { .segnapunti-invite-hero { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .segnapunti-invite-shots { grid-template-columns: 1fr; gap: 24px; } }

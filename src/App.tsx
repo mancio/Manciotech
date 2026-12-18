@@ -8,6 +8,7 @@ import {
     KITCHEN_TOOLS,
     MENU,
     SERVICE_PATHS,
+    SEGNAPUNTI_TEST_PATHS,
     RECIPES,
     SCORE_COUNTER,
     TEMP,
@@ -20,6 +21,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import {SiteLanguageProvider, SiteLanguageSwitcher, useSiteLanguage} from "./i18n/SiteLanguage";
 const Menu = lazy(() => import('./pages/Menu'));
 const Services = lazy(() => import('./pages/Services'));
+const SegnapuntiInvite = lazy(() => import('./pages/SegnapuntiInvite'));
 const Recipes = lazy(() => import('./pages/Recipes'));
 const RecipesGen = lazy(() => import('./pages/RecipesGen'));
 const ScoreCounter = lazy(() => import('./pages/ScoreCounter'));
@@ -83,6 +85,7 @@ function App() {
                             <Route path="/cookies" element={<CookiePolicy />} />
                             <Route path={MENU} element={<Menu />} />
                             {Object.values(SERVICE_PATHS).map(path => <Route key={path} path={path} element={<Services />} />)}
+                            {Object.values(SEGNAPUNTI_TEST_PATHS).map(path => <Route key={path} path={path} element={<SegnapuntiInvite />} />)}
                             <Route path={RECIPES} element={<Recipes />} />
                             <Route path={RECIPES + '/:recipeName'} element={<RecipesGen />} />
                             <Route path={SCORE_COUNTER} element={<ScoreCounter />} />

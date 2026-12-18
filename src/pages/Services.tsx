@@ -4,10 +4,9 @@ import {useNavigate} from "react-router-dom";
 import {MENU} from "../logic/Names";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {servicesTranslations} from "../i18n/servicesTranslations";
+import {CONTACT_EMAIL, sendContactMessage} from "../logic/contact";
 import "./Services.css";
 
-const CONTACT_EMAIL = "andrea@manciotech.net";
-const ENDPOINT = "https://formsubmit.co/ajax/" + CONTACT_EMAIL;
 type DeliveryState = "idle" | "sending" | "submitted" | "error";
 
 export default function Services() {
@@ -37,10 +36,7 @@ export default function Services() {
     setServiceError("");
     setStatus("sending");
     try {
-      const response=await fetch(ENDPOINT,{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({
+      await sendContactMessage({
           name:name.trim(),
           email:email.trim(),
           _replyto:email.trim(),
@@ -51,14 +47,7 @@ export default function Services() {
           _template:"table",
           _url:"https://manciotech.net/services",
           _honey:honeypot
-        })
       });
-      // A successful HTTP response alone doesn't guarantee service acceptance.
-      const result: {success?: boolean | string; message?: string}=await response.json();
-      if(!response.ok || !(result.success===true || result.success==="true")) {
-        // FormSubmit can reply with HTTP 200 and success: "false". Preserve its error reason.
-        throw new Error(typeof result.message==="string" && result.message.trim() ? result.message.trim() : "");
-      }
       setStatus("submitted");
       setName("");setEmail("");setCompany("");setProblem("");setConsent(false);
     } catch (error) {

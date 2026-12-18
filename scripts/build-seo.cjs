@@ -13,6 +13,7 @@ const {recipes, LANGUAGES} = require('../src/data/recipes/index.ts');
 const {getRecipeURLByIdAndLanguage, findRecipeByUrl, findPictureUrl, getPictures} = require('../src/logic/recipes.ts');
 const {servicesTranslations} = require('../src/i18n/servicesTranslations.ts');
 const {homeTranslations} = require('../src/i18n/homeTranslations.ts');
+const {segnapuntiInviteTranslations} = require('../src/i18n/segnapuntiInviteTranslations.ts');
 
 const origin = 'https://manciotech.net';
 const arcadeArtwork = '/ai-arcade.jpg';
@@ -102,7 +103,7 @@ writePage({
             link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(homeTranslations.EN.piiDesc))
         + homeCategory(homeTranslations.EN.androidApp, '/home-android-app.webp',
             subheading('Odpady w planie') + paragraph(homeTranslations.EN.harmono) + paragraph(homeTranslations.EN.androidComingSoon)
-            + subheading('Segnapunti') + paragraph(homeTranslations.EN.segnapuntiDescription) + paragraph(homeTranslations.EN.androidComingSoon))
+            + subheading('Segnapunti') + paragraph(homeTranslations.EN.segnapuntiDescription) + paragraph(homeTranslations.EN.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS.EN, homeTranslations.EN.segnapuntiInvite))
         + subheading(homeTranslations.EN.servicesTitle) + paragraph(homeTranslations.EN.servicesIntro)
         + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)))
         + '</div>',
@@ -123,6 +124,22 @@ for (const [language, url] of Object.entries(routes.SERVICE_PATHS)) {
     });
 }
 
+for (const [language, url] of Object.entries(routes.SEGNAPUNTI_TEST_PATHS)) {
+    const copy = segnapuntiInviteTranslations[language];
+    writePage({
+        url, lang: language.toLowerCase(), alternates: {...routes.SEGNAPUNTI_TEST_PATHS, 'x-default': routes.SEGNAPUNTI_TEST_PATHS.EN},
+        title: copy.title + ' | MancioTech', description: copy.intro,
+        image: '/segnapunti/calculator.jpg',
+        content: heading(copy.title) + paragraph(copy.intro)
+            + list(copy.features.map(escapeHtml)) + paragraph(copy.invitation)
+            + subheading(copy.formTitle) + paragraph(copy.formLabel)
+            + subheading(copy.galleryTitle)
+            + ['calculator', 'scanner', 'scoreboard'].map((shot, i) =>
+                '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="600" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')
+            + link('/', copy.back)
+            + list(Object.keys(routes.SEGNAPUNTI_TEST_PATHS).map(code => link(routes.SEGNAPUNTI_TEST_PATHS[code], segnapuntiInviteTranslations[code].title))),
+    });
+}
 for (const [url,title,description] of tools) {
     writePage({url,title: title + ' | MancioTech',description,content: heading(title) + paragraph(description)});
 }

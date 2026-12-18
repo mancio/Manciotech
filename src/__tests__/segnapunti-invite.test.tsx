@@ -1,0 +1,43 @@
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {SiteLanguageProvider, SiteLanguageSwitcher} from '../i18n/SiteLanguage';
+import {SEGNAPUNTI_TEST_PATHS} from '../logic/Names';
+import SegnapuntiInvite from '../pages/SegnapuntiInvite';
+
+function renderInvite() {
+    return render(<MemoryRouter initialEntries={['/it/segnapunti-test']}>
+        <SiteLanguageProvider><SiteLanguageSwitcher/><Routes>
+            {Object.values(SEGNAPUNTI_TEST_PATHS).map(path => <Route key={path} path={path} element={<SegnapuntiInvite/>}/>)}
+        </Routes></SiteLanguageProvider>
+    </MemoryRouter>);
+}
+
+afterEach(() => {
+    jest.restoreAllMocks();
+    localStorage.clear();
+});
+
+test('Italian invitation URL selects Italian and supports Polish', () => {
+    renderInvite();
+    expect(screen.getByRole('heading', {name:'Prova Segnapunti in anteprima'})).toBeVisible();
+    expect(screen.getByRole('button', {name:'Italiano'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/');
+    fireEvent.click(screen.getByRole('button', {name:'Polski'}));
+    expect(screen.getByRole('heading', {name:'Wypróbuj Segnapunti przed premierą'})).toBeVisible();
+});
+
+test('validates free text and sends application to the existing email service', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ok:true,json:async()=>({success:'true'})});
+    global.fetch = fetchMock;
+    renderInvite();
+    fireEvent.click(screen.getByRole('button', {name:'Invia candidatura'}));
+    expect(screen.getByRole('alert')).toBeVisible();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole('textbox'), {target:{value:'tester@example.com Mi interessa!'}});
+    fireEvent.click(screen.getByRole('button', {name:'Invia candidatura'}));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Candidatura inviata'));
+    expect(fetchMock).toHaveBeenCalledWith('https://formsubmit.co/ajax/andrea@manciotech.net', expect.objectContaining({
+        method:'POST',
+        body:expect.stringContaining('tester@example.com'),
+    }));
+});

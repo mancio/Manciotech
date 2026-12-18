@@ -3,6 +3,7 @@ import type {Language} from "../data/recipes/types";
 export const MENU = '/';
 export const SERVICES = '/services';
 export const SERVICE_PATHS = { EN: SERVICES, IT: '/it/servizi-ai', PL: '/pl/uslugi-ai' } as const;
+export const SEGNAPUNTI_TEST_PATHS = { EN: '/segnapunti-test', IT: '/it/segnapunti-test', PL: '/pl/segnapunti-test' } as const;
 export const RECIPES = '/recipes';
 export const SCORE_COUNTER = '/score';
 export const KITCHEN_TOOLS = '/kitchenTools';
