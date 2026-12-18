@@ -25,6 +25,7 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/');
     expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
     expect(screen.getByRole('img', {name:'Calcolatore dei punti della Briscola'})).toHaveAttribute('src','/segnapunti/briscola.jpg');
+    expect(screen.getByRole('img', {name:'Riconoscimento del Tre di denari con la fotocamera'})).toHaveAttribute('src','/segnapunti/scan-photo.jpg');
     fireEvent.click(screen.getByRole('button', {name:'Polski'}));
     expect(screen.getByRole('heading', {name:'Wypróbuj Segnapunti przed premierą'})).toBeVisible();
 });
