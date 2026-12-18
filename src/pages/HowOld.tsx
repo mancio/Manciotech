@@ -1,5 +1,5 @@
 import BetterButton from "../components/BetterButton";
-import {useNavigate} from "react-router-dom";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
 import {MENU} from "../logic/Names";
 import {useState} from "react";
 import {calculateAge} from "../logic/Functions";
@@ -7,7 +7,7 @@ import {useT} from "../i18n/useT";
 
 function HowOld(){
 
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
     const tr=useT();
 
     const [days, setDays] = useState(12);

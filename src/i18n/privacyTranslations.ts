@@ -1,4 +1,5 @@
-export const privacyTranslations = {
+import {additionalLocales} from "./locales";
+const original = {
   EN: {
     title: 'Your privacy, clearly explained', label: 'Cookies & storage',
     intro: 'This site uses only storage needed to remember this notice and support the tools you choose to use. We do not use analytics or advertising cookies.',
@@ -54,3 +55,7 @@ export const privacyTranslations = {
     home: 'Powrót do strony głównej',
   },
 };
+
+type Copy = typeof original.EN;
+type Widen<T> = T extends string ? string : T extends readonly unknown[] ? { -readonly [K in keyof T]: Widen<T[K]> } : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
+export const privacyTranslations = {...original, ...Object.fromEntries(Object.entries(additionalLocales).map(([code, locale]) => [code,locale.privacy]))} as Record<import("./locales").SiteLanguage,Widen<Copy>>;

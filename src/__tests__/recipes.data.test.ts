@@ -1,10 +1,10 @@
 import {recipes, recipesById} from "../data/recipes";
-import {LANGUAGES} from "../data/recipes/types";
+import {LANGUAGES, ORIGINAL_LANGUAGES} from "../data/recipes/types";
 import {getPictures, getRecipeSlug} from "../logic/recipes";
 import {existsSync} from "fs";
 import {resolve} from "path";
 
-test('every recipe has all three languages with content', () => {
+test('every recipe has all eight languages with content', () => {
     for (const recipe of recipes) {
         for (const language of LANGUAGES) {
             const t = recipe.i18n[language];
@@ -26,8 +26,8 @@ test('cross-language count mismatches stay limited to the known set', () => {
     const mismatches = recipes
         .map(recipe => ({
             key: recipe.key,
-            steps: LANGUAGES.map(l => recipe.i18n[l].steps.length),
-            ingredients: LANGUAGES.map(l => recipe.i18n[l].ingredients.length),
+            steps: ORIGINAL_LANGUAGES.map(l => recipe.i18n[l].steps.length),
+            ingredients: ORIGINAL_LANGUAGES.map(l => recipe.i18n[l].ingredients.length),
         }))
         .filter(r => new Set(r.steps).size !== 1 || new Set(r.ingredients).size !== 1);
 

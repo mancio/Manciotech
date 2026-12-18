@@ -2,9 +2,11 @@ import {useEffect, useState} from "react";
 import {addOneSecond, getTimeDateFormatted} from "../logic/Functions";
 import {MIDNIGHT_AS_24H_STRING, SEARCHING_MESSAGE} from "../logic/Names";
 import '../App.css';
+import {useT} from "../i18n/useT";
 
 function IpPlaceTime(){
 
+    const tr = useT();
     const [time, setTime] = useState(SEARCHING_MESSAGE);
     const [date, setDate] = useState(SEARCHING_MESSAGE);
 
@@ -42,7 +44,7 @@ function IpPlaceTime(){
     },[time])
 
     return(
-        <span className="time-now">🕒 {time} · {date}</span>
+        <span className="time-now">🕒 {time === SEARCHING_MESSAGE ? tr("Searching…") : time} · {date === SEARCHING_MESSAGE ? "" : date}</span>
     )
 
 }

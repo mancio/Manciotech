@@ -13,7 +13,7 @@ import Sei from '../pictures/cards/sei_coppe.jpg';
 import Cinque from '../pictures/cards/cinque_bastoni.jpg';
 import Quattro from '../pictures/cards/quattro_bastoni.jpg';
 import Due from '../pictures/cards/due_denari.jpg';
-import {useNavigate} from "react-router-dom"
+import {useSiteNavigate} from "../i18n/SiteLanguage"
 import {useT} from "../i18n/useT";
 import ScorePanel from "../components/ScorePanel";
 import {useRefreshOnDisplayChange} from "../logic/Functions";
@@ -32,7 +32,7 @@ function ScoreCounter(){
     useRefreshOnDisplayChange();
 
 
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
     const tr=useT();
 
     const [game, setGame] = useState<string | null>(null);
@@ -171,16 +171,16 @@ function ScoreCounter(){
                             {availableCards.map(card => (
                                 <button className="score-playing-card" type="button" key={card.name}
                                     onClick={() => addPoint(card, scoreType)}
-                                    aria-label={`Add ${card.name}, ${card[scoreType]} points`}>
-                                    <img src={card.card} alt={card.name} />
-                                    <span className="score-card-info"><b>{card.name}</b><small>+{card[scoreType]} pts</small></span>
+                                    aria-label={`${tr("Add")} ${tr(card.name)}, ${card[scoreType]} ${tr("points")}`}>
+                                    <img src={card.card} alt={tr(card.name)} />
+                                    <span className="score-card-info"><b>{tr(card.name)}</b><small>+{card[scoreType]} {tr("pts")}</small></span>
                                 </button>
                             ))}
                         </div>
                         <div className="score-summary">
                             <div className="score-history">
                                 <span className="score-label">{tr("SELECTED CARDS")}</span>
-                                <p>{selCards.length ? selCards.join(' · ') : tr('Your cards will appear here.')}</p>
+                                <p>{selCards.length ? selCards.map(tr).join(' · ') : tr('Your cards will appear here.')}</p>
                                 {result && <span className="score-result">{result}</span>}
                             </div>
                             <div className="score-actions">

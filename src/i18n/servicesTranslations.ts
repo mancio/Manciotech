@@ -1,4 +1,5 @@
-export const servicesTranslations = {
+import {additionalLocales} from "./locales";
+const original = {
   EN: {
     homeEyebrow:"AI SERVICES · FROM IDEA TO WORKING SOFTWARE",
     homeTitle:"Build smarter. Work better.",
@@ -159,3 +160,7 @@ export const servicesTranslations = {
     activation:"Pierwsza wiadomość powoduje wysłanie e-maila aktywacyjnego do odbiorcy. Do czasu weryfikacji wiadomości nie będą dostarczane do skrzynki."
   }
 } as const;
+
+type Copy = typeof original.EN;
+type Widen<T> = T extends string ? string : T extends readonly unknown[] ? { -readonly [K in keyof T]: Widen<T[K]> } : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
+export const servicesTranslations = {...original, ...Object.fromEntries(Object.entries(additionalLocales).map(([code, locale]) => [code,locale.services]))} as Record<import("./locales").SiteLanguage,Widen<Copy>>;

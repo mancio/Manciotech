@@ -1,9 +1,11 @@
 import type {Language} from "../data/recipes/types";
+import {SITE_LANGUAGES} from "../i18n/locales";
+import {localizedPath, SERVICES, INVITE} from "./localizedPaths";
+export {SERVICES};
 
 export const MENU = '/';
-export const SERVICES = '/services';
-export const SERVICE_PATHS = { EN: SERVICES, IT: '/it/servizi-ai', PL: '/pl/uslugi-ai' } as const;
-export const SEGNAPUNTI_TEST_PATHS = { EN: '/segnapunti-test', IT: '/it/segnapunti-test', PL: '/pl/segnapunti-test' } as const;
+export const SERVICE_PATHS = Object.fromEntries(SITE_LANGUAGES.map(language => [language, localizedPath(SERVICES, language)])) as Record<Language, string>;
+export const SEGNAPUNTI_TEST_PATHS = Object.fromEntries(SITE_LANGUAGES.map(language => [language, localizedPath(INVITE, language)])) as Record<Language, string>;
 export const RECIPES = '/recipes';
 export const SCORE_COUNTER = '/score';
 export const KITCHEN_TOOLS = '/kitchenTools';

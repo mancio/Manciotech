@@ -1,10 +1,11 @@
 import '../App.css';
 import {useState, type ReactNode} from 'react';
+import {Link} from 'react-router-dom';
 import {
     KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL,
     RECIPES, SCORE_COUNTER, SERVICE_PATHS, SEGNAPUNTI_TEST_PATHS, STOCKS, TEMP,
 } from "../logic/Names";
-import {useSiteLanguage} from "../i18n/SiteLanguage";
+import {useSiteLanguage, useSitePath} from "../i18n/SiteLanguage";
 import {homeTranslations} from "../i18n/homeTranslations";
 
 type TileKey = 'score' | 'recipes' | 'kitchen' | 'temp' | 'lessons';
@@ -17,13 +18,16 @@ interface Tile {
 function TileGrid({tiles, labels}: {tiles: Tile[]; labels: {[K in TileKey]: readonly [string, string]}}) {
     return (
         <div className="tile-grid">
-            {tiles.map(tile => (
-                <a key={tile.key} className="tile" href={tile.href} {...(tile.key === "lessons" ? {target:"_blank", rel:"noopener noreferrer"} : {})}>
+            {tiles.map(tile => {
+                const content = <>
                     <span className="tile-emoji" aria-hidden="true">{tile.emoji}</span>
                     <span className="tile-title">{labels[tile.key][0]}</span>
                     <span className="tile-blurb">{labels[tile.key][1]}</span>
-                </a>
-            ))}
+                </>;
+                return tile.key === "lessons"
+                    ? <a key={tile.key} className="tile" href={tile.href} target="_blank" rel="noopener noreferrer">{content}</a>
+                    : <Link key={tile.key} className="tile" to={tile.href}>{content}</Link>;
+            })}
         </div>
     );
 }
@@ -62,12 +66,13 @@ const androidApkUrl = 'https://github.com/mancio/harmonoPattume/releases/latest/
 function Menu() {
     const {language}=useSiteLanguage();
     const t=homeTranslations[language];
+    const sitePath = useSitePath();
 
     const browserTools: Tile[] = [
-        {key: 'score', emoji: '🃏', href: SCORE_COUNTER},
-        {key: 'recipes', emoji: '🍝', href: RECIPES},
-        {key: 'kitchen', emoji: '🥖', href: KITCHEN_TOOLS},
-        {key: 'temp', emoji: '🌡️', href: TEMP},
+        {key: 'score', emoji: '🃏', href: sitePath(SCORE_COUNTER)},
+        {key: 'recipes', emoji: '🍝', href: sitePath(RECIPES)},
+        {key: 'kitchen', emoji: '🥖', href: sitePath(KITCHEN_TOOLS)},
+        {key: 'temp', emoji: '🌡️', href: sitePath(TEMP)},
         {key: 'lessons', emoji: '🧠', href: KARPATHY_LESSONS_URL},
     ];
 
@@ -79,7 +84,7 @@ function Menu() {
             </header>
 
             <HomeCategory id="browser-tools" title={t.browserToolsHeading} image="/home-browser-tools.webp">
-                <a className="tile stocks-card" href={STOCKS} aria-labelledby="stocks-title" aria-describedby="stocks-description">
+                <a className="tile stocks-card" href={sitePath(STOCKS)} aria-labelledby="stocks-title" aria-describedby="stocks-description">
                     <figure className="stocks-chart">
                         <svg viewBox="0 0 160 88" width="160" height="88" aria-hidden="true">
                             <path d="M10 14v64h140M10 45h140" fill="none" stroke="#405464" strokeWidth="1"/>
@@ -125,7 +130,7 @@ function Menu() {
                     <div className="hero-actions">
                         <a className="btn btn-ghost" href={androidApkUrl}>{t.downloadApk}</a>
                         <a className="btn btn-ghost" href="https://github.com/mancio/harmonoPattume" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
-                        <a className="btn btn-ghost" href={`/apps/odpady-w-planie/privacy#${language.toLowerCase()}`}>{t.androidPrivacy}</a>
+                        <a className="btn btn-ghost" href={sitePath("/apps/odpady-w-planie/privacy")}>{t.androidPrivacy}</a>
                     </div>
                 </article>
                 <article className="tile segnapunti-app-card" aria-labelledby="segnapunti-app-title">
@@ -136,7 +141,7 @@ function Menu() {
                     <p className="tile-blurb">{t.segnapuntiDescription}</p>
                     <span className="game-platform">{t.segnapuntiStatus}</span>
                     <div className="hero-actions">
-                        <a className="btn btn-ghost segnapunti-invite-button" href={SEGNAPUNTI_TEST_PATHS[language]}>{t.segnapuntiInvite}</a>
+                        <Link className="btn btn-ghost segnapunti-invite-button" to={SEGNAPUNTI_TEST_PATHS[language]}>{t.segnapuntiInvite}</Link>
                     </div>
                 </article>
             </HomeCategory>
@@ -150,7 +155,7 @@ function Menu() {
                     <span>✦ {t.servicesConsult}</span>
                     <span>📚 {t.servicesWiki}</span>
                 </div>
-                <a className="home-services-button" href={SERVICE_PATHS[language]}>{t.servicesButton} <span aria-hidden="true">↗</span></a>
+                <Link className="home-services-button" to={SERVICE_PATHS[language]}>{t.servicesButton} <span aria-hidden="true">↗</span></Link>
             </section>
         </div>
     );

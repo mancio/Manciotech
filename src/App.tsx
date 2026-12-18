@@ -18,7 +18,10 @@ import {lazy, Suspense, useLayoutEffect, useState} from "react";
 import AutoSnake from "./animation/AutoSnake";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
-import {SiteLanguageProvider, SiteLanguageSwitcher, useSiteLanguage} from "./i18n/SiteLanguage";
+import {SiteLanguageProvider, SiteLanguageSwitcher} from "./i18n/SiteLanguage";
+import {useT} from "./i18n/useT";
+import {SITE_LANGUAGES} from "./i18n/locales";
+import {localizedPath} from "./logic/localizedPaths";
 const Menu = lazy(() => import('./pages/Menu'));
 const Services = lazy(() => import('./pages/Services'));
 const SegnapuntiInvite = lazy(() => import('./pages/SegnapuntiInvite'));
@@ -32,17 +35,26 @@ const Temperature = lazy(() => import('./pages/Temperature'));
 const HowOld = lazy(() => import('./pages/HowOld'));
 
 
-const lightModeLabels = {EN: 'Light mode', IT: 'Tema chiaro', PL: 'Tryb jasny'};
+const routes = [
+    [MENU, Menu], [RECIPES, Recipes], [RECIPES + '/:recipeName', RecipesGen],
+    ['/cookies', CookiePolicy], [SCORE_COUNTER, ScoreCounter], [KITCHEN_TOOLS, KitchenTools],
+    [DICE, Dice], [FART, Fart], [TEMP, Temperature], [HOW_OLD, HowOld],
+] as const;
 
 function ThemeSwitch({light, onToggle}: {light: boolean; onToggle: () => void}) {
-    const {language} = useSiteLanguage();
+    const tr = useT();
 
     return (
         <button type="button" className="theme-switch" role="switch" aria-checked={light} onClick={onToggle}>
             <span className="theme-switch-track" aria-hidden="true"/>
-            {lightModeLabels[language]}
+            {tr("Light mode")}
         </button>
     );
+}
+
+function Loading() {
+    const tr = useT();
+    return <div>{tr("Loading...")}</div>;
 }
 
 function App() {
@@ -80,20 +92,14 @@ function App() {
                             <SiteLanguageSwitcher />
                         </header>
                         <ScrollToTop />
-                        <Suspense fallback={<div>Loading...</div>}>
+                        <Suspense fallback={<Loading/>}>
                         <Routes>
-                            <Route path="/cookies" element={<CookiePolicy />} />
-                            <Route path={MENU} element={<Menu />} />
+                            {routes.flatMap(([path, Component]) => [path, ...SITE_LANGUAGES.map(language => localizedPath(path, language))].map(url => <Route key={url} path={url} element={<Component/>}/>))}
+                            <Route path="/services" element={<Services/>}/>
+                            <Route path="/segnapunti-test" element={<SegnapuntiInvite/>}/>
                             {Object.values(SERVICE_PATHS).map(path => <Route key={path} path={path} element={<Services />} />)}
                             {Object.values(SEGNAPUNTI_TEST_PATHS).map(path => <Route key={path} path={path} element={<SegnapuntiInvite />} />)}
-                            <Route path={RECIPES} element={<Recipes />} />
-                            <Route path={RECIPES + '/:recipeName'} element={<RecipesGen />} />
-                            <Route path={SCORE_COUNTER} element={<ScoreCounter />} />
-                            <Route path={KITCHEN_TOOLS} element={<KitchenTools />} />
-                            <Route path={DICE} element={<Dice />} />
-                            <Route path={FART} element={<Fart />} />
-                            <Route path={TEMP} element={<Temperature />} />
-                            <Route path={HOW_OLD} element={<HowOld /> } />
+
                         </Routes>
                         </Suspense>
                     </div>

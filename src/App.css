@@ -635,6 +635,8 @@ details[open] > .home-category-button .home-category-chevron {
 /* Compact, accessible three-language switcher at the top-right of the homepage. */
 .home-language-switcher {
   display: flex;
+  flex-wrap: wrap;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
@@ -845,3 +847,4 @@ details[open] > .home-category-button .home-category-chevron {
 }
 
 a.kitchen-recipe-card, a.home-services-button { text-decoration: none; }
+.home-language-button span { color: var(--text, #e9edf0); font-weight: 700; font-size: .85rem; }

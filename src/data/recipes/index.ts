@@ -1,4 +1,9 @@
-import type {Recipe} from './types';
+import type {Recipe, LocalizedRecipe, RecipeTranslation} from './types';
+import de from './locales/de.json';
+import fr from './locales/fr.json';
+import es from './locales/es.json';
+import pt from './locales/pt.json';
+import sl from './locales/sl.json';
 import {bicchieriniRicottaPereSavoiardi} from './BicchieriniRicottaPereSavoiardi';
 import {besciamellaLeggera} from './BesciamellaLeggera';
 import {budinoAllaVanigliaConMaizena} from './BudinoAllaVanigliaConMaizena';
@@ -62,7 +67,7 @@ import {spezzatinoPatate} from './SpezzatinoPatate';
 
 export * from './types';
 
-export const recipes: readonly Recipe[] = [
+const originalRecipes: readonly Recipe[] = [
     bicchieriniRicottaPereSavoiardi,
     budinoAllaVanigliaConMaizena,
     cremaMascarpone,
@@ -121,4 +126,16 @@ export const recipes: readonly Recipe[] = [
     spezzatinoPatate,
 ];
 
-export const recipesById: ReadonlyMap<number, Recipe> = new Map(recipes.map(r => [r.id, r]));
+const additional = {DE:de, FR:fr, ES:es, PT:pt, SL:sl} as Record<"DE"|"FR"|"ES"|"PT"|"SL", Record<string, RecipeTranslation>>;
+export const recipes: readonly LocalizedRecipe[] = originalRecipes.map(recipe => ({
+    ...recipe,
+    i18n: {
+        ...recipe.i18n,
+        ...Object.fromEntries(Object.entries(additional).map(([code, translations]) => {
+            const translation = translations[String(recipe.id)];
+            if (!translation) throw Error("Missing recipe translation " + code + ": " + recipe.id);
+            return [code, {...translation, pictures: recipe.i18n.EN.pictures}];
+        })),
+    } as LocalizedRecipe["i18n"],
+}));
+export const recipesById: ReadonlyMap<number, LocalizedRecipe> = new Map(recipes.map(r => [r.id, r]));

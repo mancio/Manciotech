@@ -1,11 +1,11 @@
-import {useNavigate} from "react-router-dom";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
 import TempBoard from "../components/TempBoard";
 import {MENU} from "../logic/Names";
 import "./Temperature.css";
 import {useT} from "../i18n/useT";
 
 function Temperature() {
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
     const tr=useT();
     return (
         <main className="temp-page">

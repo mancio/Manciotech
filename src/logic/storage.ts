@@ -1,4 +1,5 @@
 import {ITALIAN, LANGUAGE_RECIPE_KEY} from "./Names";
+import {isSiteLanguage} from "../i18n/locales";
 import type {Language} from "../data/recipes/types";
 
 export function setSharedLanguage(language: Language): void {
@@ -7,7 +8,7 @@ export function setSharedLanguage(language: Language): void {
 
 export function getSharedLanguage(): Language {
     const stored = localStorage.getItem(LANGUAGE_RECIPE_KEY);
-    return stored === 'EN' || stored === 'IT' || stored === 'PL' ? stored : ITALIAN;
+    return isSiteLanguage(stored) ? stored : ITALIAN;
 }
 
 export function setSharedObject(name: string, object: unknown): void {

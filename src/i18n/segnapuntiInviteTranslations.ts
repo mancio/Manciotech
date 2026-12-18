@@ -1,6 +1,7 @@
+import {additionalLocales} from "./locales";
 export const segnapuntiScreenshots = ["calculator", "briscola", "scan-photo", "scanner", "scoreboard"] as const;
 
-export const segnapuntiInviteTranslations = {
+const original = {
     IT: {
         title: "Prova Segnapunti in anteprima",
         intro: "Ciao, sono Andrea Mancini, sviluppatore di MancioTech. Sto cercando appassionati di giochi di carte e persone curiose che vogliano aiutarmi a migliorare Segnapunti, la mia app gratuita per Android.",
@@ -62,3 +63,7 @@ export const segnapuntiInviteTranslations = {
         back: "Odkryj moje pozostałe projekty",
     },
 } as const;
+
+type Copy = typeof original.EN;
+type Widen<T> = T extends string ? string : T extends readonly unknown[] ? { -readonly [K in keyof T]: Widen<T[K]> } : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
+export const segnapuntiInviteTranslations = {...original, ...Object.fromEntries(Object.entries(additionalLocales).map(([code, locale]) => [code,locale.invite]))} as Record<import("./locales").SiteLanguage,Widen<Copy>>;

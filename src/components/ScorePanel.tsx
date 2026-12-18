@@ -139,9 +139,9 @@ function ScorePanel(){
                             <div className="player-score-row" key={index}>
                                 <span className="player-score-name" title={name}>{name}</span>
                                 <div className="player-score-controls">
-                                    <button type="button" className="player-stepper" aria-label={'Decrease score for ' + name} disabled={scores[index] === 0} onClick={() => reduceScore(index)}>−</button>
+                                    <button type="button" className="player-stepper" aria-label={tr("Decrease score for") + " " + name} disabled={scores[index] === 0} onClick={() => reduceScore(index)}>−</button>
                                     <output className="player-score-value" aria-live="polite">{scores[index]}</output>
-                                    <button type="button" className="player-stepper" aria-label={'Increase score for ' + name} onClick={() => increaseScore(index)}>+</button>
+                                    <button type="button" className="player-stepper" aria-label={tr("Increase score for") + " " + name} onClick={() => increaseScore(index)}>+</button>
                                 </div>
                             </div>
                         ))}

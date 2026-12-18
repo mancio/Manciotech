@@ -4,6 +4,8 @@ import Menu from '../pages/Menu';
 import KitchenTools from '../pages/KitchenTools';
 import Recipes from '../pages/Recipes';
 import {SiteLanguageProvider, SiteLanguageSwitcher} from '../i18n/SiteLanguage';
+import {SITE_LANGUAGES} from '../i18n/locales';
+import {localizedPath} from '../logic/localizedPaths';
 
 function renderHome() {
     return render(<MemoryRouter><SiteLanguageProvider><SiteLanguageSwitcher/><Menu/></SiteLanguageProvider></MemoryRouter>);
@@ -29,12 +31,12 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
 
     fireEvent.click(categories[0]);
     const stockCard = browserTools.getByRole('link', {name: 'Stock screener'});
-    expect(stockCard).toHaveAttribute('href', '/stocks');
+    expect(stockCard).toHaveAttribute('href', '/en/stocks');
     expect(within(stockCard).getByRole('figure')).toBeInTheDocument();
     expect(stockCard).toHaveAccessibleDescription(/Explore stocks near price support/);
     expect(browserTools.queryByRole('link', {name: 'View the stock screener'})).not.toBeInTheDocument();
     for (const tool of [/Score Counter/, /Recipes/, /Kitchen Tools/, /Smart temperature monitor/, /Karpathy Lessons/]) {
-        expect(browserTools.getByRole('button', {name: tool})).toBeInTheDocument();
+        expect(browserTools.getByRole('link', {name: tool})).toBeInTheDocument();
     }
     expect(desktop.getByText('MancioPIIRemover')).not.toBeVisible();
     expect(android.getByText('Odpady w planie')).not.toBeVisible();
@@ -60,13 +62,13 @@ test('Italian and Polish flags translate homepage and save recipe preference', (
     renderHome();
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
     fireEvent.click(screen.getByRole('button', {name: 'Strumenti da browser'}));
-    expect(screen.getByRole('button', {name: /Ricette/})).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: /Ricette/})).toBeInTheDocument();
     expect(localStorage.getItem('manciotechSiteLanguage')).toBe('IT');
     expect(localStorage.getItem('currentLanguage')).toBe('IT');
 
     fireEvent.click(screen.getByRole('button', {name: 'Polski'}));
     expect(screen.getByRole('heading', {name: 'Narzędzia w przeglądarce'})).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: /Przepisy/})).toBeInTheDocument();
+    expect(screen.getByRole('link', {name: /Przepisy/})).toBeInTheDocument();
     expect(localStorage.getItem('currentLanguage')).toBe('PL');
 });
 
@@ -85,13 +87,18 @@ test('selected language follows navigation and remains switchable in tools', () 
                 <Route path="/" element={<Menu/>}/>
                 <Route path="/kitchenTools" element={<KitchenTools/>}/>
                 <Route path="/recipes" element={<Recipes/>}/>
+                {SITE_LANGUAGES.flatMap(language => [
+                    <Route key={language} path={localizedPath("/",language)} element={<Menu/>}/>,
+                    <Route key={language+"-kitchen"} path={localizedPath("/kitchenTools",language)} element={<KitchenTools/>}/>,
+                    <Route key={language+"-recipes"} path={localizedPath("/recipes",language)} element={<Recipes/>}/>,
+                ])}
             </Routes>
         </SiteLanguageProvider>
     </MemoryRouter>);
 
     fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
     fireEvent.click(screen.getByRole('button', {name: 'Strumenti da browser'}));
-    fireEvent.click(screen.getByRole('button', {name: /Strumenti da cucina/}));
+    fireEvent.click(screen.getByRole('link', {name: /Strumenti da cucina/}));
     expect(screen.getByRole('heading', {name: /Cucina/})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Italiano'})).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', {name: 'Polski'}));
@@ -124,7 +131,7 @@ test('Segnapunti invites testers while Odpady is coming soon to Google Play', ()
     fireEvent.click(screen.getByRole('button', {name: 'Android app'}));
     const app = within(screen.getByRole('article', {name: 'Segnapunti'}));
     expect(app.getByText('Test recruitment open')).toBeVisible();
-    expect(app.getByRole('link', {name: 'Become a Segnapunti tester'})).toHaveAttribute('href', '/segnapunti-test');
+    expect(app.getByRole('link', {name: 'Become a Segnapunti tester'})).toHaveAttribute('href', '/en/segnapunti-test');
     const odpady = within(screen.getByRole('article', {name: 'Odpady w planie'}));
     expect(odpady.getByText('Coming soon to Google Play')).toBeVisible();
     expect(odpady.queryByRole('link', {name: 'Get it on Google Play'})).not.toBeInTheDocument();

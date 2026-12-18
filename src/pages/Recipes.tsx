@@ -5,19 +5,23 @@ import {
     setSharedLanguage,
     sortArrayOfStringsAlphabetically
 } from "../logic/Functions";
-import {ENGLISH, ITALIAN, MENU, POLISH} from "../logic/Names";
+import {MENU} from "../logic/Names";
 import SearchBar from "../components/SearchBar";
 import {useEffect, useState} from "react";
 import type {ChangeEvent} from "react";
 import {recipes} from "../data/recipes";
 import type {Language} from "../data/recipes/types";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
+import {localizedPath} from "../logic/localizedPaths";
 import {useNavigate} from "react-router-dom";
+import {LANGUAGE_NAMES, SITE_LANGUAGES} from "../i18n/locales";
 import "./Recipes.css";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {useT} from "../i18n/useT";
 
 function Recipes() {
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
+    const navigateTo = useNavigate();
     const {language, setLanguage, hasProvider} = useSiteLanguage();
     const tr=useT();
     const [selectedLanguage, setSelectedLanguage] = useState<Language>(getSharedLanguage());
@@ -28,7 +32,7 @@ function Recipes() {
         const language = event.target.value as Language;
         setSelectedLanguage(language);
         setSharedLanguage(language);
-        if (hasProvider) setLanguage(language);
+        if (hasProvider) { setLanguage(language); navigateTo(localizedPath("/recipes", language)); }
     };
 
     useEffect(() => {
@@ -66,9 +70,7 @@ function Recipes() {
                         <div className="kitchen-language">
                             <label htmlFor="kitchen-language-select">{tr("Recipe language")}</label>
                             <select id="kitchen-language-select" value={selectedLanguage} onChange={handleLanguageChange}>
-                                <option value={ENGLISH}>English</option>
-                                <option value={ITALIAN}>Italiano</option>
-                                <option value={POLISH}>Polski</option>
+                                {SITE_LANGUAGES.map(code => <option key={code} value={code}>{LANGUAGE_NAMES[code]}</option>)}
                             </select>
                         </div>
                     </div>

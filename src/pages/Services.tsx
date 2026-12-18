@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {FormEvent} from "react";
-import {useNavigate} from "react-router-dom";
-import {MENU} from "../logic/Names";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
+import {MENU, SERVICE_PATHS} from "../logic/Names";
 import {useSiteLanguage} from "../i18n/SiteLanguage";
 import {servicesTranslations} from "../i18n/servicesTranslations";
 import {CONTACT_EMAIL, sendContactMessage} from "../logic/contact";
@@ -12,7 +12,7 @@ type DeliveryState = "idle" | "sending" | "submitted" | "error";
 export default function Services() {
   const {language} = useSiteLanguage();
   const t = servicesTranslations[language];
-  const navigate = useNavigate();
+  const navigate = useSiteNavigate();
   const [name,setName] = useState("");
   const [email,setEmail] = useState("");
   const [company,setCompany] = useState("");
@@ -45,7 +45,7 @@ export default function Services() {
           message:problem.trim(),
           _subject:"MancioTech · richiesta servizi AI",
           _template:"table",
-          _url:"https://manciotech.net/services",
+          _url:"https://manciotech.net" + SERVICE_PATHS[language],
           _honey:honeypot
       });
       setStatus("submitted");

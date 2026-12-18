@@ -1,4 +1,6 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import {languageFromPath, localizedPath} from "../logic/localizedPaths";
+import {SITE_LANGUAGES} from "../i18n/locales";
 import {useEffect, useState} from "react";
 import {
     changeIngredientQuantity,
@@ -13,7 +15,7 @@ import {
 } from "../logic/Functions";
 import type {Language} from "../data/recipes/types";
 import { useWakeLock } from "react-screen-wake-lock";
-import {ENGLISH, ITALIAN, MAGIC_SEPARATOR, POLISH, RECIPES} from "../logic/Names";
+import {MAGIC_SEPARATOR, RECIPES} from "../logic/Names";
 import IngredientMultiplier from "../components/IngredientMultiplier";
 import YouTubeLogo from "../pictures/icons/YouTube.svg";
 import BetterButton from "../components/BetterButton";
@@ -44,13 +46,14 @@ function RecipesGen() {
     }, [isSupported]);
 
     const navigate = useNavigate();
-    const {setLanguage}=useSiteLanguage();
+    const {setLanguage,language:siteLanguage}=useSiteLanguage();
     const tr=useT();
     const { recipeName: recipeURLName } = useParams();
 
-    const languageList: Language[] = [ITALIAN, ENGLISH, POLISH];
+    const languageList = SITE_LANGUAGES;
+    const pathLanguage = languageFromPath(useLocation().pathname);
 
-    const match = findRecipeByUrl(recipeURLName ?? '');
+    const match = findRecipeByUrl(recipeURLName ?? '', pathLanguage);
     const ingredientCount = match?.translation.ingredients.length ?? 0;
 
     const [quantityState, setQuantityState] = useState<{key: string; multiplier: number}>({key: '', multiplier: 1});
@@ -90,7 +93,7 @@ function RecipesGen() {
                 <div className='title2'>
                     <h3>{tr("Recipe not found")}</h3>
                 </div>
-                <BetterButton text={tr("Back")} click={() => navigate(RECIPES)} />
+                <BetterButton text={tr("Back")} click={() => navigate(localizedPath(RECIPES, pathLanguage ?? siteLanguage))} />
             </div>
         );
     }
@@ -110,11 +113,7 @@ function RecipesGen() {
     }
 
     const heroPhoto = getPictures(recipe, language).find(picture => picture.index === 0);
-    const photoLabels = {
-        IT: {credit: 'Foto', illustrative: 'Foto illustrativa'},
-        EN: {credit: 'Photo', illustrative: 'Illustrative photo'},
-        PL: {credit: 'Zdjęcie', illustrative: 'Zdjęcie poglądowe'},
-    }[language];
+    const photoLabels = {credit: tr("Photo"), illustrative: tr("Illustrative photo")};
     const separator = <span className="magic-separator">{MAGIC_SEPARATOR}</span>;
 
     return (
@@ -199,7 +198,7 @@ function RecipesGen() {
                     <BetterButton key={lang} text={lang} click={() => goToRecipe(lang)} />
                 ))}
             </div>
-            <BetterButton text="Back" click={() => navigate(RECIPES)} />
+            <BetterButton text={tr("Back")} click={() => navigate(localizedPath(RECIPES, pathLanguage ?? siteLanguage))} />
         </div>
     );
 }

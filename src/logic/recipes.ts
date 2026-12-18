@@ -1,6 +1,7 @@
 import {RECIPES} from "./Names";
+import {localizedPath} from "./localizedPaths";
 import {recipes, recipesById} from "../data/recipes";
-import type {Language, Recipe, RecipePicture, RecipeTranslation} from "../data/recipes/types";
+import type {Language, LocalizedRecipe as Recipe, RecipePicture, RecipeTranslation} from "../data/recipes/types";
 
 export type {Language, Recipe, RecipePicture, RecipeTranslation};
 
@@ -39,10 +40,10 @@ export function getRecipesByLangText(language: Language, text: string): string[]
         .filter(title => title.toLowerCase().includes(partName));
 }
 
-export function findRecipeByUrl(recipeURL: string): RecipeMatch | undefined {
+export function findRecipeByUrl(recipeURL: string, preferred?: Language): RecipeMatch | undefined {
     const normalized = removeSpaceLowerCaseString(recipeURL);
     for (const recipe of recipes) {
-        for (const language of Object.keys(recipe.i18n) as Language[]) {
+        for (const language of (preferred ? [preferred] : Object.keys(recipe.i18n)) as Language[]) {
             if (getRecipeSlug(recipe, language) === normalized) {
                 return {recipe, language, translation: recipe.i18n[language]};
             }
@@ -54,7 +55,7 @@ export function findRecipeByUrl(recipeURL: string): RecipeMatch | undefined {
 export function getRecipeURLByIdAndLanguage(id: number, language: Language): string {
     const recipe = recipesById.get(id);
     if (!recipe) return RECIPES;
-    return `${RECIPES}/${getRecipeSlug(recipe, language)}`;
+    return localizedPath(`${RECIPES}/${getRecipeSlug(recipe, language)}`, language);
 }
 
 // Only leading amounts are editable: do not mistake temperatures, flour types,

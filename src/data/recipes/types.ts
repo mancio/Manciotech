@@ -1,6 +1,9 @@
-export type Language = 'IT' | 'EN' | 'PL';
-
-export const LANGUAGES: readonly Language[] = ['IT', 'EN', 'PL'];
+import type {SiteLanguage} from '../../i18n/locales';
+import {SITE_LANGUAGES} from '../../i18n/locales';
+export type Language = SiteLanguage;
+export type OriginalLanguage = 'IT' | 'EN' | 'PL';
+export const LANGUAGES = SITE_LANGUAGES;
+export const ORIGINAL_LANGUAGES: readonly OriginalLanguage[] = ["IT","EN","PL"];
 
 /** `index` 0 is the hero image; index N >= 1 illustrates step N - 1. */
 export interface RecipePicture {
@@ -30,5 +33,9 @@ export interface Recipe {
     key: string;
     pictures: RecipePicture[];
     video?: string;
+    i18n: Record<OriginalLanguage, RecipeTranslation>;
+}
+
+export interface LocalizedRecipe extends Omit<Recipe, "i18n"> {
     i18n: Record<Language, RecipeTranslation>;
 }

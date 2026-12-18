@@ -1,5 +1,5 @@
 import {Link} from 'react-router-dom';
-import {useSiteLanguage} from '../i18n/SiteLanguage';
+import {useSiteLanguage, useSitePath} from '../i18n/SiteLanguage';
 import {privacyTranslations} from '../i18n/privacyTranslations';
 import {THEME_KEY} from '../logic/Names';
 import '../components/CookieNotice.css';
@@ -25,5 +25,6 @@ export function StorageDetails() {
 export default function CookiePolicy() {
     const {language} = useSiteLanguage();
     const t = privacyTranslations[language];
-    return <main className="storage-policy"><Link to="/">← {t.home}</Link><h1>{t.policy}</h1><StorageDetails /></main>;
+    const sitePath = useSitePath();
+    return <main className="storage-policy"><Link to={sitePath("/")}>← {t.home}</Link><h1>{t.policy}</h1><StorageDetails /></main>;
 }

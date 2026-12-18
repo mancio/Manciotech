@@ -75,7 +75,7 @@ describe('findRecipeByUrl', () => {
     test('resolves every recipe slug in every language', () => {
         for (const recipe of recipes) {
             for (const language of LANGUAGES) {
-                const match = findRecipeByUrl(getRecipeSlug(recipe, language));
+                const match = findRecipeByUrl(getRecipeSlug(recipe, language), language);
                 expect(match).toBeDefined();
                 expect(match!.recipe.id).toBe(recipe.id);
                 expect(match!.language).toBe(language);
@@ -97,8 +97,9 @@ describe('getRecipeURLByIdAndLanguage', () => {
         for (const recipe of recipes) {
             for (const language of LANGUAGES) {
                 const url = getRecipeURLByIdAndLanguage(recipe.id, language);
-                const slug = url.replace(`${RECIPES}/`, '');
-                const match = findRecipeByUrl(slug);
+                const slug = url.split("/").pop()!;
+                expect(url).toContain("/" + language.toLowerCase() + RECIPES + "/");
+                const match = findRecipeByUrl(slug, language);
                 expect(match!.recipe.id).toBe(recipe.id);
                 expect(match!.language).toBe(language);
             }

@@ -1,48 +1,51 @@
 import {createContext, useContext, useEffect, useState} from "react";
 import type {ReactNode} from "react";
 import {useLocation, useNavigate} from "react-router-dom";
-import {LANGUAGE_RECIPE_KEY, RECIPES, SERVICE_PATHS, SEGNAPUNTI_TEST_PATHS} from "../logic/Names";
+import {LANGUAGE_RECIPE_KEY, RECIPES} from "../logic/Names";
 import {findRecipeByUrl, getRecipeURLByIdAndLanguage} from "../logic/Functions";
+import {languageFromPath, localizedPath, unlocalizedPath} from "../logic/localizedPaths";
+import {translate} from "./uiTranslations";
+import {isSiteLanguage, LANGUAGE_NAMES, SITE_LANGUAGES} from "./locales";
+import type {SiteLanguage} from "./locales";
 import italianFlag from "./flags/it.svg";
 import englishFlag from "./flags/gb.svg";
 import polishFlag from "./flags/pl.svg";
 
-export type SiteLanguage = "IT" | "EN" | "PL";
+export type {SiteLanguage} from "./locales";
 export const LANGUAGE_KEY = "manciotechSiteLanguage";
-export const LANGUAGES: {code: SiteLanguage; flag: string; name: string}[] = [
-    {code:"IT",flag:italianFlag,name:"Italiano"},
-    {code:"EN",flag:englishFlag,name:"English"},
-    {code:"PL",flag:polishFlag,name:"Polski"},
-];
+const flags: Partial<Record<SiteLanguage,string>>={IT:italianFlag, EN:englishFlag, PL:polishFlag};
+export const LANGUAGES = SITE_LANGUAGES.map(code=>({code,flag:flags[code],name:LANGUAGE_NAMES[code]}));
+
 function storedLanguage(): SiteLanguage {
     try {
         const current = localStorage.getItem(LANGUAGE_KEY);
-        return current === "IT" || current === "EN" || current === "PL" ? current : "EN";
+        return isSiteLanguage(current) ? current : "EN";
     } catch { return "EN"; }
 }
 type Context = {language:SiteLanguage; setLanguage:(language:SiteLanguage)=>void; hasProvider:boolean};
 const SiteContext = createContext<Context>({language:"EN",setLanguage:()=>{},hasProvider:false});
 export const useSiteLanguage = () => useContext(SiteContext);
 
-function localizedPaths(path: string) {
-    const normalized = path.replace(/\/$/, "");
-    return [SERVICE_PATHS, SEGNAPUNTI_TEST_PATHS].find(paths =>
-        LANGUAGES.some(({code}) => paths[code] === normalized));
+export function useSitePath() {
+    const {language,hasProvider} = useSiteLanguage();
+    return (path:string) => hasProvider ? localizedPath(path, language) : path;
 }
 
-function languageForPath(path: string): SiteLanguage | undefined {
-    const paths = localizedPaths(path);
-    return paths && LANGUAGES.find(({code}) => paths[code] === path.replace(/\/$/, ""))?.code;
+export function useSiteNavigate() {
+    const navigate = useNavigate();
+    const sitePath = useSitePath();
+    return (path:string) => navigate(sitePath(path));
 }
 
 export function SiteLanguageProvider({children}:{children:ReactNode}) {
     const {pathname}=useLocation();
     const [preference,setValue]=useState<SiteLanguage>(storedLanguage);
-    let decodedPath = pathname;
-    try { decodedPath = decodeURIComponent(pathname); } catch { /* malformed URL */ }
+    let decodedPath = unlocalizedPath(pathname);
+    try { decodedPath = decodeURIComponent(decodedPath); } catch { /* malformed URL */ }
+    const explicit = languageFromPath(pathname);
     const recipeLanguage = decodedPath.startsWith(RECIPES + "/")
-        ? findRecipeByUrl(decodedPath.slice(RECIPES.length + 1))?.language : undefined;
-    const language = languageForPath(pathname) ?? recipeLanguage ?? preference;
+        ? findRecipeByUrl(decodedPath.slice(RECIPES.length + 1), explicit)?.language : undefined;
+    const language = explicit ?? recipeLanguage ?? preference;
     function setLanguage(next:SiteLanguage) {
         setValue(next);
         try {
@@ -52,11 +55,14 @@ export function SiteLanguageProvider({children}:{children:ReactNode}) {
     }
     useEffect(()=>{
         document.documentElement.lang = language.toLowerCase();
-        // Keep existing recipe language preference for first-time visitors.
+        if (explicit) setValue(explicit);
         try {
-            if (localStorage.getItem(LANGUAGE_KEY)) localStorage.setItem(LANGUAGE_RECIPE_KEY,language);
+            if (explicit || localStorage.getItem(LANGUAGE_KEY)) {
+                localStorage.setItem(LANGUAGE_KEY,language);
+                localStorage.setItem(LANGUAGE_RECIPE_KEY,language);
+            }
         } catch {}
-    },[language]);
+    },[language,explicit]);
     return <SiteContext.Provider value={{language,setLanguage,hasProvider:true}}>{children}</SiteContext.Provider>;
 }
 
@@ -66,21 +72,23 @@ export function SiteLanguageSwitcher() {
     const navigate=useNavigate();
     function choose(next:SiteLanguage) {
         setLanguage(next);
-        const paths = localizedPaths(location.pathname);
-        if (paths) {
-            navigate(paths[next] + location.hash, {replace:true});
-        } else if (location.pathname.startsWith(RECIPES + "/")) {
-            const slug=decodeURIComponent(location.pathname.slice((RECIPES+"/").length));
-            const recipe=findRecipeByUrl(slug);
-            if (recipe) navigate(getRecipeURLByIdAndLanguage(recipe.recipe.id,next),{replace:true});
+        const path=unlocalizedPath(location.pathname);
+        if (path.startsWith(RECIPES + "/")) {
+            const slug=decodeURIComponent(path.slice((RECIPES+"/").length));
+            const recipe=findRecipeByUrl(slug,languageFromPath(location.pathname));
+            if (recipe) {
+                navigate(getRecipeURLByIdAndLanguage(recipe.recipe.id,next) + location.hash,{replace:true});
+                return;
+            }
         }
+        navigate(localizedPath(path,next)+location.search+location.hash,{replace:true});
     }
-    return <nav className="home-language-switcher" aria-label="Website language">
+    return <nav className="home-language-switcher" aria-label={translate(language,"Website language")}>
         {LANGUAGES.map(item=><button
             key={item.code} type="button"
             className={"home-language-button"+(language===item.code?" is-active":"")}
             onClick={()=>choose(item.code)}
             aria-label={item.name} aria-pressed={language===item.code} title={item.name}
-        ><img src={item.flag} alt="" /></button>)}
+        >{item.flag ? <img src={item.flag} alt="" /> : <span>{item.code}</span>}</button>)}
     </nav>;
 }

@@ -1,12 +1,12 @@
 import {useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
 import {getFlour, getHydration, getWater} from "../logic/Functions";
 import {MENU} from "../logic/Names";
 import "./KitchenTools.css";
 import {useT} from "../i18n/useT";
 
 function KitchenTools() {
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
     const tr=useT();
     const [hydration, setHydration] = useState(65);
     const [flour, setFlour] = useState(600);

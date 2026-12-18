@@ -17,6 +17,7 @@ function renderServices(start="/") {
         <Routes>
           <Route path="/" element={<Menu/>}/>
           <Route path="/services" element={<Services/>}/>
+          <Route path="/en/services" element={<Services/>}/>
           <Route path="/it/servizi-ai" element={<Services/>}/>
           <Route path="/pl/uslugi-ai" element={<Services/>}/>
         </Routes>
@@ -30,7 +31,7 @@ test("services preview appears after the app sections and navigates to the detai
   const apps=screen.getByRole("heading",{name:"Android app"});
   const services=screen.getByRole("heading",{name:"Build smarter. Work better."});
   expect(apps.compareDocumentPosition(services) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:/Explore my AI services/}));
+  fireEvent.click(screen.getByRole("link",{name:/Explore my AI services/}));
   expect(screen.getByRole("heading",{name:"AI that solves real problems."})).toBeInTheDocument();
   expect(screen.getByRole("heading",{name:"Wiki-LLM: a living knowledge base"})).toBeInTheDocument();
   expect(screen.getByRole("heading",{name:"Tell me what is slowing you down"})).toBeInTheDocument();

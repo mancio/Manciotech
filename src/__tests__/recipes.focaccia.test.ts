@@ -1,6 +1,7 @@
-import {focacciaInPadella} from "../data/recipes/FocacciaInPadella";
+import {recipes} from "../data/recipes";
+const focacciaInPadella = recipes.find(recipe => recipe.key === "focacciaInPadella")!;
 import {findRecipeByUrl, getRecipeSlug} from "../logic/recipes";
-import {LANGUAGES} from "../data/recipes/types";
+import {ORIGINAL_LANGUAGES as LANGUAGES} from "../data/recipes/types";
 
 test('is available in all three languages', () => {
     for (const language of LANGUAGES) {
@@ -60,7 +61,7 @@ test('links the source video and has a hero picture', () => {
 
 test('is reachable by its slug in every language', () => {
     for (const language of LANGUAGES) {
-        const match = findRecipeByUrl(getRecipeSlug(focacciaInPadella, language));
+        const match = findRecipeByUrl(getRecipeSlug(focacciaInPadella, language), language);
         expect(match).toBeDefined();
         expect(match!.recipe.key).toBe('focacciaInPadella');
     }

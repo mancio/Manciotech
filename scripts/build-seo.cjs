@@ -4,13 +4,13 @@ const ts = require('typescript');
 
 require.extensions['.ts'] = (module, filename) => {
     const source = fs.readFileSync(filename, 'utf8');
-    const {outputText} = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS}});
+    const {outputText} = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, esModuleInterop:true}});
     module._compile(outputText, filename);
 };
 
 const routes = require('../src/logic/Names.ts');
-const {recipes, LANGUAGES} = require('../src/data/recipes/index.ts');
-const {getRecipeURLByIdAndLanguage, findRecipeByUrl, findPictureUrl, getPictures} = require('../src/logic/recipes.ts');
+const {recipes, LANGUAGES, ORIGINAL_LANGUAGES} = require('../src/data/recipes/index.ts');
+const {getRecipeURLByIdAndLanguage, findRecipeByUrl, findPictureUrl, getPictures, getRecipeSlug} = require('../src/logic/recipes.ts');
 const {servicesTranslations} = require('../src/i18n/servicesTranslations.ts');
 const {homeTranslations} = require('../src/i18n/homeTranslations.ts');
 const {segnapuntiInviteTranslations, segnapuntiScreenshots} = require('../src/i18n/segnapuntiInviteTranslations.ts');
@@ -22,7 +22,11 @@ const build = path.resolve(__dirname, '../build');
 const index = path.join(build, 'index.html');
 const template = fs.readFileSync(index, 'utf8');
 const sitemap = [];
-const {privacyTranslations: {EN: privacy}} = require('../src/i18n/privacyTranslations.ts');
+const {privacyTranslations} = require('../src/i18n/privacyTranslations.ts');
+const {translate} = require('../src/i18n/uiTranslations.ts');
+const {localizedPath} = require('../src/logic/localizedPaths.ts');
+const {LANGUAGE_NAMES} = require('../src/i18n/locales.ts');
+const pathsFor = url => Object.fromEntries(LANGUAGES.map(language => [language, localizedPath(url,language)]));
 const metaDir = path.join(build, 'page-meta');
 fs.mkdirSync(metaDir, {recursive: true});
 
@@ -63,7 +67,7 @@ function writePage({url, title, description, content, lang = 'en', alternates = 
         .replace(/<html lang="[^"]+">/, '<html lang="' + lang + '">')
         .replace(/<title>.*?<\/title>|<meta (?:name="description"|property="og:(?:title|description|image|url)")[^>]*>/g, '')
         .replace('</head>', () => metadata + '</head>')
-        .replace('<div id="root"></div>', () => '<div id="root"><main class="frame">' + content + (url === '/' ? '' : '<nav>' + link('/', 'MancioTech') + '</nav>') + '</main></div>');
+        .replace('<div id="root"></div>', () => '<div id="root"><main class="frame">' + content + (url === '/' ? '' : '<nav>' + link(localizedPath('/',lang.toUpperCase()), 'MancioTech') + '</nav>') + '</main></div>');
     const file = url === '/' ? index : path.join(build, url.slice(1) + '.html');
     fs.mkdirSync(path.dirname(file), {recursive: true});
     fs.writeFileSync(file, html);
@@ -90,31 +94,38 @@ const tools = [
     [routes.FART, 'Fart Soundboard', 'Play individual fart sounds, pick a random sound or start and stop the full soundboard.'],
     [routes.HOW_OLD, 'Age Calculator', 'Enter your date of birth to calculate your current age with the MancioTech age calculator.'],
 ];
-writePage({
-    url: '/', title: 'MancioTech | AI Consulting, Custom Software and Tools', description: 'Explore MancioTech’s AI consulting and custom software services, browser tools, multilingual recipes and apps for Android and PC.',
-    schema: {'@context':'https://schema.org', '@type':'WebSite', name:'MancioTech', url:absolute('/')},
-    image: '/manciotech-social-v2.jpg',
-    content: '<div class="home">' + heading('MancioTech') + paragraph(homeTranslations.EN.tagline)
-        + homeCategory(homeTranslations.EN.browserToolsHeading, '/home-browser-tools.webp',
-            list([link(routes.STOCKS, homeTranslations.EN.stocksTitle), link(routes.RECIPES, 'Recipes'),
-            ...tools.map(([url, title]) => link(url, title)),
-            link(routes.KARPATHY_LESSONS_URL, homeTranslations.EN.tiles.lessons[0])])
-            + paragraph(homeTranslations.EN.stocksDescription))
-        + homeCategory(homeTranslations.EN.pcApp, '/home-pc-app.webp',
-            link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(homeTranslations.EN.piiDesc))
-        + homeCategory(homeTranslations.EN.androidApp, '/home-android-app.webp',
-            subheading('Odpady w planie') + paragraph(homeTranslations.EN.harmono) + paragraph(homeTranslations.EN.androidComingSoon)
-            + subheading('Segnapunti') + paragraph(homeTranslations.EN.segnapuntiDescription) + paragraph(homeTranslations.EN.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS.EN, homeTranslations.EN.segnapuntiInvite))
-        + subheading(homeTranslations.EN.servicesTitle) + paragraph(homeTranslations.EN.servicesIntro)
-        + list(Object.keys(routes.SERVICE_PATHS).map(language => link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)))
-        + '</div>',
-});
+function writeHome(language, url) {
+    const t = homeTranslations[language];
+    const tr = key => translate(language,key);
+    const local = path => localizedPath(path,language);
+    writePage({
+        url, lang: language.toLowerCase(), alternates: {...pathsFor('/'), 'x-default':'/'},
+        title: 'MancioTech | ' + tr('AI Consulting, Custom Software and Tools'),
+        description: tr('Explore MancioTech’s AI consulting and custom software services, browser tools, multilingual recipes and apps for Android and PC.'),
+        schema: {'@context':'https://schema.org', '@type':'WebSite', name:'MancioTech', url:absolute(url)},
+        image: '/manciotech-social-v2.jpg',
+        content: '<div class="home">' + heading('MancioTech') + paragraph(t.tagline)
+            + homeCategory(t.browserToolsHeading, '/home-browser-tools.webp',
+                list([link(local(routes.STOCKS), t.stocksTitle), link(local(routes.RECIPES), tr('Recipes')),
+                ...tools.map(([url, title]) => link(local(url), tr(title))),
+                link(routes.KARPATHY_LESSONS_URL, t.tiles.lessons[0])]) + paragraph(t.stocksDescription))
+            + homeCategory(t.pcApp, '/home-pc-app.webp', link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(t.piiDesc))
+            + homeCategory(t.androidApp, '/home-android-app.webp',
+                subheading('Odpady w planie') + paragraph(t.harmono) + paragraph(t.androidComingSoon)
+                + subheading('Segnapunti') + paragraph(t.segnapuntiDescription) + paragraph(t.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS[language], t.segnapuntiInvite))
+            + subheading(t.servicesTitle) + paragraph(t.servicesIntro)
+            + link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)
+            + list(LANGUAGES.map(code => link(localizedPath('/',code), LANGUAGE_NAMES[code]))) + '</div>',
+    });
+}
+writeHome('EN','/');
+LANGUAGES.forEach(language => writeHome(language,localizedPath('/',language)));
 
-for (const [language, url] of Object.entries(routes.SERVICE_PATHS)) {
+for (const [language, url] of [...Object.entries(routes.SERVICE_PATHS), ['EN','/services']]) {
     const copy = servicesTranslations[language];
     writePage({
         url, lang: language.toLowerCase(), alternates: {...routes.SERVICE_PATHS, 'x-default': routes.SERVICES},
-        title: {EN:'AI Consulting and Custom Software', IT:'Consulenza AI e sviluppo software su misura', PL:'Doradztwo AI i dedykowane oprogramowanie'}[language] + ' | MancioTech',
+        title: translate(language,'AI Consulting and Custom Software') + ' | MancioTech',
         description: homeTranslations[language].servicesIntro,
         image: arcadeArtwork,
         content: heading(copy.title) + paragraph(copy.intro)
@@ -125,7 +136,7 @@ for (const [language, url] of Object.entries(routes.SERVICE_PATHS)) {
     });
 }
 
-for (const [language, url] of Object.entries(routes.SEGNAPUNTI_TEST_PATHS)) {
+for (const [language, url] of [...Object.entries(routes.SEGNAPUNTI_TEST_PATHS), ['EN','/segnapunti-test']]) {
     const copy = segnapuntiInviteTranslations[language];
     writePage({
         url, lang: language.toLowerCase(), alternates: {...routes.SEGNAPUNTI_TEST_PATHS, 'x-default': routes.SEGNAPUNTI_TEST_PATHS.EN},
@@ -138,37 +149,42 @@ for (const [language, url] of Object.entries(routes.SEGNAPUNTI_TEST_PATHS)) {
             + '<p>' + escapeHtml(copy.directEmail) + ' ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '.</p>'
             + segnapuntiScreenshots.map((shot, i) =>
                 '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="600" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')
-            + link('/', copy.back)
+            + link(localizedPath('/',language), copy.back)
             + list(Object.keys(routes.SEGNAPUNTI_TEST_PATHS).map(code => link(routes.SEGNAPUNTI_TEST_PATHS[code], segnapuntiInviteTranslations[code].title))),
     });
 }
-for (const [url,title,description] of tools) {
-    writePage({url,title: title + ' | MancioTech',description,content: heading(title) + paragraph(description)});
+for (const [base,title,description] of tools) {
+    for (const [language,url] of [...Object.entries(pathsFor(base)), ['EN',base]]) {
+        const tr = key => translate(language,key);
+        writePage({url,lang:language.toLowerCase(),alternates:pathsFor(base),title: tr(title) + ' | MancioTech',
+            description:tr(description),content:heading(tr(title)) + paragraph(tr(description))});
+    }
 }
-
-writePage({url:'/cookies', title:privacy.policy + ' | MancioTech', description:privacy.intro,
-    content:heading(privacy.policy) + paragraph(privacy.intro) + subheading(privacy.necessary) + paragraph(privacy.explanation)});
-const recipeLinks = [];
+for (const [language,url] of [...Object.entries(pathsFor('/cookies')), ['EN','/cookies']]) {
+    const privacy = privacyTranslations[language];
+    writePage({url,lang:language.toLowerCase(),alternates:pathsFor('/cookies'),title:privacy.policy + ' | MancioTech',description:privacy.intro,
+        content:heading(privacy.policy) + paragraph(privacy.intro) + subheading(privacy.necessary) + paragraph(privacy.explanation)
+            + subheading(privacy.manageTitle) + paragraph(privacy.manage) + subheading(privacy.providersTitle) + paragraph(privacy.providers)});
+}
+const recipeLinks = Object.fromEntries(LANGUAGES.map(language=>[language,[]]));
+const legacyRecipeUrls = new Set();
 for (const recipe of recipes) {
     const alternatePaths = {};
     for (const language of LANGUAGES) {
         const url = getRecipeURLByIdAndLanguage(recipe.id, language);
-        const matchingLanguage = findRecipeByUrl(url.split('/').pop())?.language;
-        if (matchingLanguage === language) alternatePaths[language] = url;
+        alternatePaths[language] = url;
     }
 
     for (const [language, url] of Object.entries(alternatePaths)) {
         const recipeText = recipe.i18n[language];
         const image = findPictureUrl(recipe, language, 0);
         const photo = getPictures(recipe, language).find(picture => picture.index === 0);
-        const photoLabels = {IT: ['Foto', 'Foto illustrativa'], EN: ['Photo', 'Illustrative photo'], PL: ['Zdjęcie', 'Zdjęcie poglądowe']}[language];
+        const photoLabels = [translate(language,'Photo'), translate(language,'Illustrative photo')];
         const photoCaption = photo ? [
             photo.credit ? photoLabels[0] + ': ' + (photo.sourceUrl ? link(photo.sourceUrl, photo.credit) : escapeHtml(photo.credit)) : '',
             photo.illustrative ? photoLabels[1] : '',
         ].filter(Boolean).join(' · ') : '';
-        const description = {
-            EN: 'Ingredients and step-by-step instructions for ', IT: 'Ingredienti e preparazione passo passo per ', PL: 'Składniki i przygotowanie krok po kroku: ',
-        }[language] + recipeText.title + '.';
+        const description = translate(language,'Ingredients and step-by-step instructions for') + ' ' + recipeText.title + '.';
         const steps = recipeText.steps.map((text, i) => {
             const picture = findPictureUrl(recipe, language, i + 1);
             return {'@type': 'HowToStep', text, url: absolute(url) + '#step-' + (i + 1),
@@ -180,7 +196,7 @@ for (const recipe of recipes) {
             recipeIngredient: recipeText.ingredients,
             url: absolute(url), recipeInstructions: steps,
         } : undefined;
-        const labels = {EN:['Ingredients','Instructions'], IT:['Ingredienti','Preparazione'], PL:['Składniki','Przygotowanie']}[language];
+        const labels = [translate(language,'Ingredients'), translate(language,'Instructions')];
         const content = heading(recipeText.title) + paragraph(recipeText.servings)
             + (image ? '<figure class="recipe-photo"><img class="recipe-img" src="' + escapeHtml(absolute(image)) + '" alt="' + escapeHtml(recipeText.title) + '">'
                 + (photoCaption ? '<figcaption>' + photoCaption + '</figcaption>' : '') + '</figure>' : '')
@@ -189,26 +205,80 @@ for (const recipe of recipes) {
                 '<li id="step-' + (i + 1) + '">' + escapeHtml(step.text)
                 + (step.image ? '<img loading="lazy" class="recipe-img" src="' + escapeHtml(step.image) + '" alt="">' : '') + '</li>').join('') + '</ol>'
             + (recipeText.notes ? paragraph(recipeText.notes) : '')
-            + link(routes.RECIPES, {EN:'Recipes', IT:'Ricette', PL:'Przepisy'}[language])
+            + link(localizedPath(routes.RECIPES,language), translate(language,'Recipes'))
             + list(Object.keys(alternatePaths).map(code => link(alternatePaths[code], recipe.i18n[code].title)));
         writePage({url, title: recipeText.title + ' | MancioTech', description, lang: language.toLowerCase(), alternates: alternatePaths, image, schema, content});
-        recipeLinks.push(link(url, recipeText.title));
+        recipeLinks[language].push(link(url, recipeText.title));
+        if (ORIGINAL_LANGUAGES.includes(language)) {
+            const legacy = routes.RECIPES + '/' + getRecipeSlug(recipe,language);
+            if (!legacyRecipeUrls.has(legacy) && findRecipeByUrl(getRecipeSlug(recipe,language))?.language === language) {
+                legacyRecipeUrls.add(legacy);
+                writePage({url:legacy,title:recipeText.title + ' | MancioTech',description,lang:language.toLowerCase(),alternates:alternatePaths,image,content});
+            }
+        }
     }
 }
 
-writePage({url: routes.RECIPES, title: 'Recipes | MancioTech', description: 'Browse step-by-step recipes in English, Italian and Polish.', content: heading('Recipes') + list(recipeLinks)});
+for (const [language,url] of [...Object.entries(pathsFor(routes.RECIPES)), ['EN',routes.RECIPES]]) {
+    const tr = key => translate(language,key);
+    writePage({url,lang:language.toLowerCase(),alternates:pathsFor(routes.RECIPES),title:tr('Recipes') + ' | MancioTech',
+        description:tr('Browse step-by-step recipes in multiple languages.'),content:heading(tr('Recipes')) + list(recipeLinks[language])});
+}
 fs.writeFileSync(path.join(build, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found | MancioTech</title><meta name="robots" content="noindex"><h1>Page not found</h1><p>' + link('/', 'Back to MancioTech') + '</p></html>');
 const stocks = path.join(build, 'stocks.html');
 if (fs.existsSync(stocks)) {
-    const report = fs.readFileSync(stocks, 'utf8').replace(/<title>[^<]*<\/title>/i,
-        '<title>Stocks Near Support | MancioTech</title>'
-        + '<meta name="description" content="Browse the MancioTech stock screener report and compare stocks trading near support levels.">'
-        + '<link rel="canonical" href="' + absolute(routes.STOCKS) + '">');
-    fs.writeFileSync(stocks, report);
-    sitemap.push(absolute(routes.STOCKS));
+    const originalReport = fs.readFileSync(stocks, 'utf8');
+    const dictionaries = require('./stock-locales.json');
+    const localizer = fs.readFileSync(path.join(__dirname,'localize-stock-report.js'),'utf8');
+    const stockPaths = pathsFor(routes.STOCKS);
+    for (const [language,url] of [...Object.entries(stockPaths), ['EN',routes.STOCKS]]) {
+        const lang = language.toLowerCase();
+        const title = translate(language,'Stocks Near Support');
+        const dictionary = dictionaries[lang];
+        const nav = '<nav style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px">'
+            + link(localizedPath('/',language),translate(language,'Back to MancioTech')) + ' · '
+            + LANGUAGES.map(code=>link(stockPaths[code],LANGUAGE_NAMES[code])).join(' ') + '</nav>';
+        let report = originalReport.replace(/<html lang="[^"]+">/i,'<html lang="'+lang+'">')
+            .replace(/<title>[^<]*<\/title>/i,
+                '<title>' + escapeHtml(title) + ' | MancioTech</title>'
+                + '<meta name="description" content="' + escapeHtml(translate(language,'Browse the MancioTech stock screener report and compare stocks trading near support levels.')) + '">'
+                + '<link rel="canonical" href="' + absolute(url) + '">' + alternateLinks(stockPaths))
+            .replace('<h1>Stocks Near Support</h1>',nav + heading(title));
+        if (dictionary) {
+            report=report.replace('</body>', '<script>window.STOCK_REPORT_TRANSLATIONS='
+                + JSON.stringify(dictionary).replace(/</g,'\\u003c') + ';'
+                + localizer.replace(/<\/script/gi,'<\\/script') + '</script></body>');
+        }
+        const file=path.join(build,url.slice(1)+'.html');
+        fs.mkdirSync(path.dirname(file),{recursive:true});
+        fs.writeFileSync(file,report);
+        sitemap.push(absolute(url));
+    }
 }
 const appPrivacy = '/apps/odpady-w-planie/privacy';
-if (fs.existsSync(path.join(build, appPrivacy.slice(1) + '.html'))) sitemap.push(absolute(appPrivacy));
+const privacyFile = path.join(build, appPrivacy.slice(1) + '.html');
+if (fs.existsSync(privacyFile)) {
+    sitemap.push(absolute(appPrivacy));
+    const original = fs.readFileSync(privacyFile,'utf8');
+    const alternates = pathsFor(appPrivacy);
+    for (const [language,url] of Object.entries(alternates)) {
+        const lang=language.toLowerCase();
+        const article = original.match(new RegExp('<article id="'+lang+'" lang="'+lang+'">([\\s\\S]*?)</article>'))?.[0]
+            || original.match(new RegExp('<article lang="'+lang+'" id="'+lang+'">([\\s\\S]*?)</article>'))?.[0];
+        if (!article) throw Error('Missing Odpady privacy translation: '+language);
+        const title=article.match(/<h1>(.*?)<\/h1>/)?.[1];
+        const nav='<nav>'+LANGUAGES.map(code=>link(alternates[code],LANGUAGE_NAMES[code])).join(' ')+'</nav>';
+        const page=original.replace(/<html lang="[^"]+">/i,'<html lang="'+lang+'">')
+            .replace(/<title>.*?<\/title>/i,'<title>'+title+' | MancioTech</title>')
+            .replace(/<meta[^>]+name="description"[^>]*>/i,'<meta name="description" content="'+escapeHtml(title)+'">')
+            .replace(/<link[^>]+rel="canonical"[^>]*>/i,'<link rel="canonical" href="'+absolute(url)+'">'+alternateLinks(alternates))
+            .replace(/<main>[\s\S]*?<\/main>/,'<main>'+link(localizedPath('/',language),'← MancioTech')+nav+article+'</main>');
+        const file=path.join(build,url.slice(1)+'.html');
+        fs.mkdirSync(path.dirname(file),{recursive:true});
+        fs.writeFileSync(file,page);
+        sitemap.push(absolute(url));
+    }
+}
 
 // Fail before Firebase deployment if any published URL loses essential metadata.
 if (new Set(sitemap).size !== sitemap.length) throw Error('Duplicate sitemap URL');

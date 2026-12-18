@@ -3,10 +3,12 @@ import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import {SiteLanguageProvider, SiteLanguageSwitcher} from '../i18n/SiteLanguage';
 import {SEGNAPUNTI_TEST_PATHS} from '../logic/Names';
 import SegnapuntiInvite from '../pages/SegnapuntiInvite';
+import {SITE_LANGUAGES, LANGUAGE_NAMES} from '../i18n/locales';
+import {segnapuntiInviteTranslations} from '../i18n/segnapuntiInviteTranslations';
 import {sendContactMessage} from '../logic/contact';
 
-function renderInvite() {
-    return render(<MemoryRouter initialEntries={['/it/segnapunti-test']}>
+function renderInvite(start = '/it/segnapunti-test') {
+    return render(<MemoryRouter initialEntries={[start]}>
         <SiteLanguageProvider><SiteLanguageSwitcher/><Routes>
             {Object.values(SEGNAPUNTI_TEST_PATHS).map(path => <Route key={path} path={path} element={<SegnapuntiInvite/>}/>)}
         </Routes></SiteLanguageProvider>
@@ -22,7 +24,7 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     renderInvite();
     expect(screen.getByRole('heading', {name:'Prova Segnapunti in anteprima'})).toBeVisible();
     expect(screen.getByRole('button', {name:'Italiano'})).toHaveAttribute('aria-pressed','true');
-    expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/');
+    expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/it');
     expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
     expect(screen.getByRole('img', {name:'Calcolatore dei punti della Briscola'})).toHaveAttribute('src','/segnapunti/briscola.jpg');
     expect(screen.getByRole('img', {name:'Riconoscimento del Tre di denari con la fotocamera'})).toHaveAttribute('src','/segnapunti/scan-photo.jpg');
@@ -69,4 +71,15 @@ test('stops waiting for an unresponsive email service after 30 seconds', async (
     } finally {
         jest.useRealTimers();
     }
+});
+
+test.each(SITE_LANGUAGES)('direct invitation path selects %s and keeps localized home and privacy links', language => {
+    const prefix = '/' + language.toLowerCase();
+    renderInvite(SEGNAPUNTI_TEST_PATHS[language]);
+    const copy = segnapuntiInviteTranslations[language];
+    expect(screen.getByRole('heading', {name:copy.title})).toBeVisible();
+    expect(screen.getByRole('button', {name:LANGUAGE_NAMES[language]})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('link', {name:copy.back})).toHaveAttribute('href',prefix);
+    expect(screen.getByRole('link', {name:copy.privacyLink})).toHaveAttribute('href',prefix+'/cookies');
+    expect(document.documentElement.lang).toBe(language.toLowerCase());
 });

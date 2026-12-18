@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {FormEvent} from "react";
 import {Link} from "react-router-dom";
-import {useSiteLanguage} from "../i18n/SiteLanguage";
+import {useSiteLanguage, useSitePath} from "../i18n/SiteLanguage";
 import {segnapuntiInviteTranslations, segnapuntiScreenshots} from "../i18n/segnapuntiInviteTranslations";
 import {SEGNAPUNTI_TEST_PATHS} from "../logic/Names";
 import {CONTACT_EMAIL, sendContactMessage} from "../logic/contact";
@@ -10,6 +10,7 @@ import "./SegnapuntiInvite.css";
 export default function SegnapuntiInvite() {
     const {language, setLanguage} = useSiteLanguage();
     const t = segnapuntiInviteTranslations[language];
+    const sitePath=useSitePath();
     const [message, setMessage] = useState("");
     const [honeypot, setHoneypot] = useState("");
     const [status, setStatus] = useState<"idle" | "invalid" | "sending" | "success" | "error">("idle");
@@ -59,7 +60,7 @@ export default function SegnapuntiInvite() {
                             onChange={event => { setMessage(event.target.value); setStatus("idle"); }}/>
                         <input type="text" name="_honey" tabIndex={-1} autoComplete="off" hidden
                             value={honeypot} onChange={event => setHoneypot(event.target.value)}/>
-                        <p className="segnapunti-invite-privacy">{t.privacy} <Link to="/cookies" onClick={() => setLanguage(language)}>{t.privacyLink}</Link>.</p>
+                        <p className="segnapunti-invite-privacy">{t.privacy} <Link to={sitePath("/cookies")} onClick={() => setLanguage(language)}>{t.privacyLink}</Link>.</p>
                         <button className="segnapunti-invite-submit" type="submit" disabled={status === "sending"}>
                             {status === "sending" ? t.sending : t.submit}
                         </button>
@@ -80,7 +81,7 @@ export default function SegnapuntiInvite() {
                     </figure>)}
                 </div>
             </section>
-            <Link className="segnapunti-invite-return" to="/" onClick={() => setLanguage(language)}>{t.back} <span aria-hidden="true">→</span></Link>
+            <Link className="segnapunti-invite-return" to={sitePath("/")} onClick={() => setLanguage(language)}>{t.back} <span aria-hidden="true">→</span></Link>
         </main>
     );
 }

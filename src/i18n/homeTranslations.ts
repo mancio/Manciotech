@@ -1,4 +1,5 @@
-export const homeTranslations = {
+import {additionalLocales} from "./locales";
+const original = {
     EN: {
         tagline: 'AI solutions and software ideas',
         pcApp: 'PC app',
@@ -103,3 +104,7 @@ export const homeTranslations = {
     },
 } as const;
 
+
+type Copy = typeof original.EN;
+type Widen<T> = T extends string ? string : T extends readonly unknown[] ? { -readonly [K in keyof T]: Widen<T[K]> } : T extends object ? { [K in keyof T]: Widen<T[K]> } : T;
+export const homeTranslations = {...original, ...Object.fromEntries(Object.entries(additionalLocales).map(([code, locale]) => [code,locale.home]))} as Record<import("./locales").SiteLanguage,Widen<Copy>>;

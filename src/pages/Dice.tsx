@@ -2,7 +2,7 @@ import '../App.css'
 import {useT} from '../i18n/useT';
 import {MENU} from "../logic/Names";
 import BetterButton from "../components/BetterButton";
-import {useNavigate} from "react-router-dom";
+import {useSiteNavigate} from "../i18n/SiteLanguage";
 import {useState} from "react";
 import {getRealRandomInt} from "../logic/Functions";
 
@@ -15,7 +15,7 @@ import six from '../pictures/dice/dice-6.svg'
 
 function Dice(){
 
-    const navigate = useNavigate();
+    const navigate = useSiteNavigate();
     const tr=useT();
 
     const faces = [one, two, three, four, five, six];
