@@ -189,10 +189,11 @@ body {
   width: fit-content;
   margin: 40px auto 24px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px 8px;
+  gap: 4px;
+  text-align: center;
   background-color: rgba(14, 15, 19, 0.9);
   border: 1px solid var(--border);
   color: var(--muted);
@@ -218,8 +219,11 @@ body {
   text-decoration: underline;
 }
 
-.site-footer-sep {
-  opacity: 0.6;
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
 }
 
 @media (max-width: 600px) {

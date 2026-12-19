@@ -1,6 +1,6 @@
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
-import CookieNotice, {OPEN_STORAGE_DETAILS} from '../components/CookieNotice';
+import CookieNotice from '../components/CookieNotice';
 import {SiteLanguageProvider} from '../i18n/SiteLanguage';
 import {hasSeenStorageNotice, NOTICE_COOKIE, rememberStorageNotice} from '../logic/privacy';
 import {getTimeDateFormatted} from '../logic/time';
@@ -11,18 +11,18 @@ beforeEach(() => {
     document.cookie = `${NOTICE_COOKIE}=; Max-Age=0; Path=/`;
     document.cookie = 'CookieConsent=; Max-Age=0; Path=/';
 });
-test('dismisses the information notice, remembers it and can reopen details', async () => {
+test('opens storage details and remembers dismissal of the notice', async () => {
     const {unmount} = mount();
     expect(screen.getByText(/We do not use analytics/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: /storage details/i}));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('checkedIngredients');
+    fireEvent.click(screen.getAllByRole('button', {name:'Close', exact:true})[0]);
+    await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', {name:'Got it'}));
     expect(hasSeenStorageNotice()).toBe(true);
     expect(screen.queryByRole('heading', {name:'Your privacy, clearly explained'})).not.toBeInTheDocument();
     unmount(); mount();
     expect(screen.queryByRole('button', {name:'Got it'})).not.toBeInTheDocument();
-    fireEvent(window, new Event(OPEN_STORAGE_DETAILS));
-    expect(await screen.findByRole('dialog')).toHaveTextContent('checkedIngredients');
-    fireEvent.click(screen.getAllByRole('button', {name:'Close', exact:true})[0]);
-    await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
 test('legacy acceptance is removed and never treated as tracking consent', () => {
     document.cookie = 'CookieConsent=true; Path=/';

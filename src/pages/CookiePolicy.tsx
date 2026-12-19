@@ -1,6 +1,8 @@
 import {Link} from 'react-router-dom';
 import {useSiteLanguage, useSitePath} from '../i18n/SiteLanguage';
 import {privacyTranslations} from '../i18n/privacyTranslations';
+import {siteOwnerDetails} from '../data/siteOwner';
+import {CONTACT_EMAIL} from '../logic/contact';
 import {THEME_KEY} from '../logic/Names';
 import '../components/CookieNotice.css';
 
@@ -18,7 +20,8 @@ export function StorageDetails() {
         <h2>{t.manageTitle}</h2><p>{t.manage}</p>
         <h2>{t.providersTitle}</h2><p>{t.providers}</p>
         <p className="storage-provider-links"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google / Firebase</a> · <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a></p>
-        <p>{t.future}</p><p>{t.owner} <a href="mailto:andrea@manciotech.net">andrea@manciotech.net</a></p>
+        <p>{t.future}</p>
+        <p>{t.owner} {siteOwnerDetails(language)} · <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         <p className="storage-updated">{t.updated}</p>
     </div>;
 }

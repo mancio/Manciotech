@@ -7,7 +7,6 @@ import {hasSeenStorageNotice, rememberStorageNotice, removeLegacyConsentCookie} 
 import {StorageDetails} from '../pages/CookiePolicy';
 import './CookieNotice.css';
 
-export const OPEN_STORAGE_DETAILS = 'manciotech:open-storage-details';
 export default function CookieNotice() {
     const {language} = useSiteLanguage();
     const t = privacyTranslations[language];
@@ -16,9 +15,6 @@ export default function CookieNotice() {
     const [details,setDetails] = useState(false);
     useEffect(() => {
         removeLegacyConsentCookie();
-        const open = () => setDetails(true);
-        window.addEventListener(OPEN_STORAGE_DETAILS, open);
-        return () => window.removeEventListener(OPEN_STORAGE_DETAILS, open);
     },[]);
     function dismiss() { rememberStorageNotice(); setVisible(false); }
     return <>
