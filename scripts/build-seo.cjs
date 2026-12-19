@@ -14,6 +14,7 @@ const {getRecipeURLByIdAndLanguage, findRecipeByUrl, findPictureUrl, getPictures
 const {servicesTranslations} = require('../src/i18n/servicesTranslations.ts');
 const {homeTranslations} = require('../src/i18n/homeTranslations.ts');
 const {segnapuntiInviteTranslations, segnapuntiScreenshots} = require('../src/i18n/segnapuntiInviteTranslations.ts');
+const {siteOwnerDetails} = require('../src/data/siteOwner.ts');
 const {CONTACT_EMAIL} = require('../src/logic/contact.ts');
 
 const origin = 'https://manciotech.net';
@@ -164,7 +165,8 @@ for (const [language,url] of [...Object.entries(pathsFor('/cookies')), ['EN','/c
     const privacy = privacyTranslations[language];
     writePage({url,lang:language.toLowerCase(),alternates:pathsFor('/cookies'),title:privacy.policy + ' | MancioTech',description:privacy.intro,
         content:heading(privacy.policy) + paragraph(privacy.intro) + subheading(privacy.necessary) + paragraph(privacy.explanation)
-            + subheading(privacy.manageTitle) + paragraph(privacy.manage) + subheading(privacy.providersTitle) + paragraph(privacy.providers)});
+            + subheading(privacy.manageTitle) + paragraph(privacy.manage) + subheading(privacy.providersTitle) + paragraph(privacy.providers)
+            + '<p>' + escapeHtml(privacy.owner + ' ' + siteOwnerDetails(language)) + ' · ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '</p>'});
 }
 const recipeLinks = Object.fromEntries(LANGUAGES.map(language=>[language,[]]));
 const legacyRecipeUrls = new Set();
