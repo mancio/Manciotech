@@ -10,10 +10,24 @@ import type {SiteLanguage} from "./locales";
 import italianFlag from "./flags/it.svg";
 import englishFlag from "./flags/gb.svg";
 import polishFlag from "./flags/pl.svg";
+import germanFlag from "./flags/de.svg";
+import frenchFlag from "./flags/fr.svg";
+import spanishFlag from "./flags/es.svg";
+import portugueseFlag from "./flags/pt.svg";
+import slovenianFlag from "./flags/si.svg";
 
 export type {SiteLanguage} from "./locales";
 export const LANGUAGE_KEY = "manciotechSiteLanguage";
-const flags: Partial<Record<SiteLanguage,string>>={IT:italianFlag, EN:englishFlag, PL:polishFlag};
+const flags: Record<SiteLanguage, string> = {
+    IT: italianFlag,
+    EN: englishFlag,
+    PL: polishFlag,
+    DE: germanFlag,
+    FR: frenchFlag,
+    ES: spanishFlag,
+    PT: portugueseFlag,
+    SL: slovenianFlag,
+};
 export const LANGUAGES = SITE_LANGUAGES.map(code=>({code,flag:flags[code],name:LANGUAGE_NAMES[code]}));
 
 function storedLanguage(): SiteLanguage {
@@ -89,6 +103,6 @@ export function SiteLanguageSwitcher() {
             className={"home-language-button"+(language===item.code?" is-active":"")}
             onClick={()=>choose(item.code)}
             aria-label={item.name} aria-pressed={language===item.code} title={item.name}
-        >{item.flag ? <img src={item.flag} alt="" /> : <span>{item.code}</span>}</button>)}
+        ><img src={item.flag} alt="" /></button>)}
     </nav>;
 }
