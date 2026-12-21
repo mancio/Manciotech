@@ -2,12 +2,12 @@ import '../App.css';
 import {useState, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {
-    KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL, GUIDES, ANDROID_PIPELINE_GUIDE,
+    KARPATHY_LESSONS_URL, KITCHEN_TOOLS, PII_REMOVER_URL, ANDROID_PIPELINE_GUIDE,
     RECIPES, SCORE_COUNTER, SERVICE_PATHS, SEGNAPUNTI_TEST_PATHS, STOCKS, TEMP,
 } from "../logic/Names";
 import {useSiteLanguage, useSitePath} from "../i18n/SiteLanguage";
 import {homeTranslations} from "../i18n/homeTranslations";
-import {androidGuide, guideLanguage, guideNav, GUIDE_ASSETS} from "../data/androidGuide";
+import {androidGuide, guideNav, GUIDE_ASSETS} from "../data/androidGuide";
 
 type TileKey = 'score' | 'recipes' | 'kitchen' | 'temp' | 'lessons';
 interface Tile {
@@ -69,7 +69,7 @@ function Menu() {
     const t=homeTranslations[language];
     const sitePath = useSitePath();
     const guides = guideNav[language];
-    const guide = androidGuide[guideLanguage(language)];
+    const guide = androidGuide[language];
 
     const browserTools: Tile[] = [
         {key: 'score', emoji: '🃏', href: sitePath(SCORE_COUNTER)},
@@ -150,13 +150,17 @@ function Menu() {
             </HomeCategory>
 
             <HomeCategory id="guides" title={guides.label} image={GUIDE_ASSETS + "guides-cover.webp"}>
-                <Link className="tile" to={sitePath(ANDROID_PIPELINE_GUIDE)} lang={guideLanguage(language).toLowerCase()}>
-                    <span className="tile-title">{guide.title}</span>
-                    <span className="tile-blurb">{guide.description}</span>
-                </Link>
-                <div className="hero-actions">
-                    <Link className="btn btn-ghost" to={sitePath(GUIDES)}>{guides.label} →</Link>
-                </div>
+                <ul className="guide-preview-list">
+                    <li>
+                        <Link className="tile guide-preview-card" to={sitePath(ANDROID_PIPELINE_GUIDE)}>
+                            <img className="guide-preview-image" src={GUIDE_ASSETS + "pipeline-flow.webp"} alt="" width="1200" height="800" loading="lazy" decoding="async"/>
+                            <span className="guide-preview-copy">
+                                <span className="tile-title">{guide.title}</span>
+                                <span className="tile-blurb">{guide.description}</span>
+                            </span>
+                        </Link>
+                    </li>
+                </ul>
             </HomeCategory>
 
             <section className="section home-services" aria-labelledby="home-services-title">

@@ -1,0 +1,690 @@
+{
+  "title": "Objava aplikacije za Android v Google Play z GitHub Actions",
+  "description": "Praktični vodnik za CI/CD na Androidu z OIDC, Workload Identity Federation, podpisovanjem AAB in testnimi kanali. Izkušnje z aplikacijo Segnapunti na Androidu 16.",
+  "date": "21. decembra 2026",
+  "dateLabel": "Napisano",
+  "intro": "Ta vodnik sledi resnični izdaji Segnapunti 1.5.0. Repozitorij za Android pripelje do notranjega testiranja v Google Play, z začasnim preverjanjem pristnosti, podpisanimi paketi Android App Bundle (AAB), samodejnimi preverjanji in praktično diagnozo težav, na katere smo naleteli. Oznaka v1.5.0-alpha.2 (versionCode 11) je odpravila manjkajoče pasice na telefonu z Androidom 16, ki smo ga uporabili za testiranje.",
+  "toc": "V tem vodniku",
+  "back": "Nazaj na vodnike",
+  "sourceNote": "Ilustrirani navigacijski zemljevidi uporabljajo vzorčne vrednosti. Izberi sliko, da jo odpreš v polni velikosti. Oznake v konzolah se lahko razlikujejo glede na jezik, račun in poznejše posodobitve Googla ali GitHuba.",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Kako deluje cevovod",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Potisk oznake izdaje na commit v main sproži GitHub Actions. Opravilo test preveri oznako, zgradi projekt ter zažene lint in dimne teste v emulatorju. Ko preverjanja uspejo, opravilo release prek OIDC prejme začasen Googlov žeton, dodeli versionCode, zgradi in podpiše paket, ga naloži in potrdi urejanje v Play."
+        },
+        {
+          "kind": "figure",
+          "image": "pipeline-flow.webp",
+          "alt": "Oznaka Git, samodejna preverjanja CI, OIDC, podpisovanje AAB in notranje testiranje",
+          "caption": "Dejanska pot, ki jo je prehodila popravljalna izdaja."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Oznaka Git",
+            "Kanal Play",
+            "Sprožilec"
+          ],
+          "rows": [
+            [
+              "v1.5.0-alpha.1",
+              "Notranje testiranje (internal)",
+              "Potisk oznake"
+            ],
+            [
+              "v1.5.0-beta.1",
+              "Zaprto testiranje (privzeto alpha)",
+              "Potisk oznake"
+            ],
+            [
+              "v1.5.0-rc.1",
+              "Odprto testiranje (beta)",
+              "Potisk oznake"
+            ],
+            [
+              "v1.5.0",
+              "Produkcija",
+              "Testi ob potisku, izdaja z ročnim zagonom in potrditvijo"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pripone v Gitu so dogovori tega poteka dela. ID-ji kanalov Play se morajo ujemati s tistimi, ki so nastavljeni v tvojem računu. Prikazana različica lahko ostane 1.5.0, versionCode pa se poveča z vsakim objavljenim paketom."
+        }
+      ]
+    },
+    {
+      "id": "play-setup",
+      "title": "1. Pripravi aplikacijo v Google Play Console",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Potrebuješ preverjen razvijalski račun Play, aplikacijo za Android s končnim ID-jem aplikacije, dostop do repozitorija GitHub in projekt Google Cloud. Primer uporablja Javo 17, ovojnico Gradle, compileSdk in targetSdk 36 (Android 16) ter minSdk 24. Preveri trenutne zahteve Play in različice SDK za svoj projekt."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Odpri Google Play Console in ustvari aplikacijo z imenom, jezikom, vrsto aplikacije in distribucijo. Izpolni ustrezne izjave, vnos v trgovini, Varnost podatkov, pravilnik o zasebnosti in zahteve za testiranje, ki veljajo za tvoj račun.",
+            "Odpri Testiranje in izdaja → Celovitost aplikacije, da preveriš Podpisovanje aplikacij v Playu. Ključ za nalaganje podpiše paket, ki ga naložiš. Google uporablja ključ za podpisovanje aplikacije za datoteke APK, ki jih dostavi uporabnikom.",
+            "Ključ za nalaganje PKCS12 ustvari le, če aplikacija še nima registriranega ključa za nalaganje. Za obstoječo aplikacijo uporabi njen obstoječi pooblaščeni ključ. Hrani zaščiteno varnostno kopijo datoteke in gesel.",
+            "Pripravi prvo ročno izdajo v Testiranje in izdaja → Testiranje → Notranje testiranje. Naloži podpisan AAB in izberi seznam preizkuševalcev. Aplikacija in prvi artefakt morata obstajati v Play Console, preden uporabiš operacije Edits v API-ju za objavljanje."
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Primer za novo aplikacijo · zaupanja vreden računalnik z Javo in Gradle",
+          "code": "keytool -genkeypair -v -storetype PKCS12 -keystore upload.p12 \\\n  -alias upload -keyalg RSA -keysize 2048 -validity 10000\nkeytool -list -storetype PKCS12 -keystore upload.p12\n\n./gradlew --no-daemon bundleRelease\njarsigner -keystore upload.p12 -storetype PKCS12 \\\n  -signedjar app-release-signed.aab \\\n  app/build/outputs/bundle/release/app-release.aab upload\njarsigner -verify app-release-signed.aab"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ukazi interaktivno vprašajo za gesla. Če ima tvoja gradnja Gradle že nastavitev podpisovanja, uporabi paket, ki je dejansko podpisan, in ga ne podpisuj drugič."
+        },
+        {
+          "kind": "figure",
+          "image": "play-console.webp",
+          "alt": "Poti v Google Play Console do notranjega testiranja, Celovitosti aplikacije, Uporabnikov in dovoljenj ter Raziskovalca paketov aplikacij",
+          "caption": "Odpri ta področja v Play Console. V Raziskovalcu paketov aplikacij preveri pretekle version code."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Nekateri novi osebni razvijalski računi morajo pred dostopom do produkcije opraviti zaprto testiranje. Notranje testiranje je namenjeno zgodnjemu preverjanju. Zahteve za javno uvedbo so odvisne od računa."
+        },
+        {
+          "kind": "links",
+          "label": "Uradne konzole in dokumentacija",
+          "items": [
+            {
+              "text": "Google Play Console",
+              "href": "https://play.google.com/console"
+            },
+            {
+              "text": "Podpisovanje aplikacij v Playu",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9842756"
+            },
+            {
+              "text": "Nastavitev testiranja",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            },
+            {
+              "text": "Zahteve za testiranje za nove osebne račune",
+              "href": "https://support.google.com/googleplay/android-developer/answer/14151465"
+            },
+            {
+              "text": "Google Play Developer API — Edits",
+              "href": "https://developers.google.com/android-publisher/edits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "2. Nastavi Google Cloud in OIDC",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Cilj je, da GitHub Actions prevzame identiteto storitvenega računa le med izdajo, brez prenosa ali shranjevanja dolgotrajnega ključa JSON. Workload Identity Federation (WIF) uporabi podpisani žeton OIDC iz GitHuba za pridobitev kratkotrajnih Googlovih poverilnic."
+        },
+        {
+          "kind": "figure",
+          "image": "google-cloud.webp",
+          "alt": "Poti v meniju Google Cloud do API-jev, storitvenih računov, Workload Identity Federation in vezave IAM",
+          "caption": "Navigacijski zemljevid Cloud Console. Enake postopke lahko izvedeš v Cloud Shell z gcloud."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Izberi ali ustvari projekt Google Cloud. Omogoči Google Play Android Developer API, IAM, IAM Service Account Credentials API in Security Token Service.",
+            "Poišči nespremenljive številske ID-je repozitorija in njegovega lastnika. Uporabi jih v pogojih ponudnika, namesto da se zanašaš le na imena, ki jih je mogoče ponovno uporabiti.",
+            "Ustvari bazen WIF in storitveni račun za testne izdaje. Če potrebuješ tudi produkcijo, ustvari ločen bazen in identiteto z drugačnimi dovoljenji Play.",
+            "V ponudniku OpenID Connect nastavi izdajatelja GitHub, preslikavo zahtevkov in pogoj. Omeji ga na svoj repozitorij, potek dela in dovoljene oznake. Za produkcijo zahtevaj workflow_dispatch in poveži federirano identiteto s storitvenim računom prek roles/iam.workloadIdentityUser."
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Poišči številske ID-je z GitHub CLI",
+          "code": "gh auth login\ngh api repos/OWNER/REPOSITORY --jq '.id'\ngh api repos/OWNER/REPOSITORY --jq '.owner.id'"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Odpri Cloud Shell in zamenjaj spodnje vzorčne vrednosti. Zanka ustvari le testno identiteto. Ko potrebuješ ločeno produkcijsko identiteto, dodaj production v zanko. Če viri že obstajajo, preglej njihovo nastavitev in spremeni le, kar je nujno."
+        },
+        {
+          "kind": "code",
+          "label": "Nastavitev WIF · Bash",
+          "code": "set -euo pipefail\nPROJECT_ID=\"your-cloud-project-id\"\nREPO=\"OWNER/REPOSITORY\"\nREPO_ID=\"YOUR_REPOSITORY_ID\"\nOWNER_ID=\"YOUR_OWNER_ID\"\ngcloud config set project \"$PROJECT_ID\"\nPROJECT_NUMBER=$(gcloud projects describe \"$PROJECT_ID\" --format=\"value(projectNumber)\")\ngcloud services enable androidpublisher.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com\n\nCOMMON=\"assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID' && assertion.workflow_ref.startsWith('$REPO/.github/workflows/android-release.yml@refs/tags/')\"\nTEST_CONDITION=\"$COMMON && assertion.ref.matches('^refs/tags/v[0-9]+[.][0-9]+[.][0-9]+-(alpha|beta|rc)[.][1-9][0-9]*$')\"\nPROD_CONDITION=\"$COMMON && assertion.ref.matches('^refs/tags/v[0-9]+[.][0-9]+[.][0-9]+$') && assertion.event_name == 'workflow_dispatch'\"\n\n# Use \"test production\" only when you need both identities.\nfor STAGE in test; do\n  POOL=\"android-play-$STAGE\"\n  SA=\"android-play-$STAGE\"\n  SA_EMAIL=\"$SA@$PROJECT_ID.iam.gserviceaccount.com\"\n  if [ \"$STAGE\" = test ]; then\n    CONDITION=\"$TEST_CONDITION\"\n  else\n    CONDITION=\"$PROD_CONDITION\"\n  fi\n  gcloud iam service-accounts create \"$SA\" --display-name=\"Android Play $STAGE\"\n  gcloud iam workload-identity-pools create \"$POOL\" --location=global --display-name=\"Android Play $STAGE\"\n  gcloud iam workload-identity-pools providers create-oidc github \\\n    --location=global --workload-identity-pool=\"$POOL\" \\\n    --issuer-uri=\"https://token.actions.githubusercontent.com\" \\\n    --attribute-mapping=\"google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.repository_owner_id=assertion.repository_owner_id,attribute.workflow_ref=assertion.workflow_ref,attribute.ref=assertion.ref,attribute.event_name=assertion.event_name\" \\\n    --attribute-condition=\"$CONDITION\"\n  gcloud iam service-accounts add-iam-policy-binding \"$SA_EMAIL\" \\\n    --role=roles/iam.workloadIdentityUser \\\n    --member=\"principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/$REPO_ID\"\n  printf \"%s provider: projects/%s/locations/global/workloadIdentityPools/%s/providers/github\\n\" \"$STAGE\" \"$PROJECT_NUMBER\" \"$POOL\"\n  printf \"%s service account: %s\\n\" \"$STAGE\" \"$SA_EMAIL\"\ndone"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Zapiši dobljeno pot vira ponudnika in e-poštni naslov storitvenega računa. To so identifikatorji nastavitev. Brez potrebe ne vključuj resničnih identifikatorjev infrastrukture v javne vodnike ali repozitorije. Počakaj, da se spremembe pravilnikov IAM razširijo."
+        },
+        {
+          "kind": "links",
+          "label": "Viri",
+          "items": [
+            {
+              "text": "Google Cloud Console",
+              "href": "https://console.cloud.google.com/"
+            },
+            {
+              "text": "Workload Identity Federation za cevovode uvajanja",
+              "href": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+            },
+            {
+              "text": "Nastavitev Google Play Developer API",
+              "href": "https://developers.google.com/android-publisher/getting_started"
+            },
+            {
+              "text": "GitHub Action za Googlovo preverjanje pristnosti",
+              "href": "https://github.com/google-github-actions/auth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play-permissions",
+      "title": "3. Pooblasti identiteto v Play Console",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Sam storitveni račun, ustvarjen v Google Cloud, nima dostopa do kataloga Play. Odpri Upravljanje računa → Uporabniki in dovoljenja ter povabi e-poštni naslov storitvenega računa. Vidnost in dovoljenja omeji na ustrezno aplikacijo."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Testna identiteta: dodeli dostop do podatkov o aplikaciji, potrebnih za določitev versionCode, in dovoljenje za izdajo v testne kanale. Izključi dovoljenja za produkcijske izdaje.",
+            "Produkcijska identiteta, če je nastavljena: dodeli le potrebna dovoljenja za produkcijske izdaje in branje, ločeno od testne. Finančni dostop, upravljanje naročil in globalno upravljanje pusti onemogočene, razen če so posebej potrebni.",
+            "V Notranje testiranje → Preizkuševalci izberi seznam in pridobi povezavo za prijavo. V Raziskovalcu paketov aplikacij poišči najvišji kdajkoli naloženi versionCode, vključno z neaktivnimi ali zavrženimi izdajami. Uporabi ga kot varnostno spodnjo mejo."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Cevovod za objavo uporablja dovoljenja Play Developer API za izdajo aplikacije. Monetizacija in upravljanje naročil se nastavita ločeno."
+        },
+        {
+          "kind": "links",
+          "label": "Viri",
+          "items": [
+            {
+              "text": "Storitveni račun in dovoljenja Play",
+              "href": "https://developers.google.com/android-publisher/getting_started"
+            },
+            {
+              "text": "Nastavitev testnih kanalov",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "title": "4. Nastavi spremenljivke in skrivnosti GitHub Actions",
+      "blocks": [
+        {
+          "kind": "figure",
+          "image": "github-settings.webp",
+          "alt": "Poti v GitHubu do Settings Secrets and variables Actions, Rulesets in Actions poteka dela",
+          "caption": "Spremenljivke nastavijo izdajo. Skrivnosti ščitijo podatke za podpisovanje."
+        },
+        {
+          "kind": "paragraph",
+          "text": "V repozitoriju odpri Settings → Secrets and variables → Actions. Ustvari navedene spremenljivke in skrivnosti repozitorija. Primerne vrednosti zamenjaj s svojo nastavitvijo. Podpisan AAB se zgradi na začasnem runnerju."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Spremenljivka repozitorija",
+            "Vrednost / namen"
+          ],
+          "rows": [
+            [
+              "PLAY_PACKAGE_NAME",
+              "com.example.app"
+            ],
+            [
+              "WIF_TEST_PROVIDER",
+              "projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/android-play-test/providers/github"
+            ],
+            [
+              "PLAY_TEST_SERVICE_ACCOUNT",
+              "android-play-test@YOUR_PROJECT.iam.gserviceaccount.com"
+            ],
+            [
+              "WIF_PRODUCTION_PROVIDER / PLAY_PRODUCTION_SERVICE_ACCOUNT",
+              "Ločene produkcijske vrednosti, le če so nastavljene"
+            ],
+            [
+              "ADMOB_APP_ID / ADMOB_BANNER_ID / PLAY_PUBLIC_KEY",
+              "Tvoji identifikatorji AdMob in javni ključ RSA iz Playa"
+            ],
+            [
+              "PLAY_VERSION_CODE_FLOOR",
+              "Najvišji pretekli versionCode, npr. 9"
+            ],
+            [
+              "PLAY_INTERNAL_TRACK / PLAY_CLOSED_TRACK / PLAY_OPEN_TRACK",
+              "internal / alpha / beta (ali dejanski ID-ji)"
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Skrivnost repozitorija",
+            "Namen"
+          ],
+          "rows": [
+            [
+              "KEYSTORE_BASE64",
+              "Izvirna datoteka PKCS12, kodirana v Base64"
+            ],
+            [
+              "KEYSTORE_PASSWORD",
+              "Geslo shrambe ključev"
+            ],
+            [
+              "KEY_ALIAS",
+              "Vzdevek ključa za nalaganje"
+            ],
+            [
+              "KEY_PASSWORD",
+              "Geslo ključa, le če se razlikuje od gesla shrambe ključev"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Nastavi skrivnosti brez izpisa shrambe ključev (Linux / WSL)",
+          "code": "# In a trusted Bash environment (Linux / WSL).\nbase64 -w 0 upload.p12 | gh secret set KEYSTORE_BASE64 -R OWNER/REPOSITORY\ngh secret set KEYSTORE_PASSWORD -R OWNER/REPOSITORY\ngh secret set KEY_ALIAS -R OWNER/REPOSITORY\n# Only if different from the keystore password:\ngh secret set KEY_PASSWORD -R OWNER/REPOSITORY"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Na macOS v prvem ukazu uporabi base64 -i upload.p12. Na Windows uporabi vmesnik GitHub ali WSL. Shrambo ključev, njene kodirane podatke, gesla, žetone in zasebne ključe hrani zunaj datotek projekta, posnetkov zaslona in dnevnikov. Base64 kodira bajte in ne zagotavlja zaupnosti."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Zaščiti main in oznake izdaj z rulesets, če jih tvoj paket računa podpira. Poskrbi, da lahko le pooblaščeni sodelavci spreminjajo potek dela ali ustvarjajo oznake, ki ustrezajo pogoju ponudnika. Akcije v primeru so pripete na SHA commitov iz nastavitve za Segnapunti."
+        },
+        {
+          "kind": "links",
+          "label": "Dokumentacija GitHub",
+          "items": [
+            {
+              "text": "Uporaba skrivnosti v Actions",
+              "href": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets"
+            },
+            {
+              "text": "Shranjevanje podatkov v spremenljivkah Actions",
+              "href": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/store-information-in-variables"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "5. Dodaj datoteke cevovoda v projekt",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Prenesi tri primere. So splošna prilagoditev resničnega cevovoda z zamenljivimi imeni projekta in paketa. Shrani jih kot .github/workflows/android-release.yml, scripts/play_release.py in scripts/test_play_release.py. Predloga predpostavlja modul za Android z imenom app. Če je tvoj projekt drugačen, prilagodi pot paketa in opravila Gradle."
+        },
+        {
+          "kind": "links",
+          "label": "Prenesi vzorčne datoteke",
+          "items": [
+            {
+              "text": "android-release.yml",
+              "href": "/guides/android-pipeline/examples/android-release.yml.txt",
+              "download": true
+            },
+            {
+              "text": "play_release.py",
+              "href": "/guides/android-pipeline/examples/play_release.py.txt",
+              "download": true
+            },
+            {
+              "text": "test_play_release.py",
+              "href": "/guides/android-pipeline/examples/test_play_release.py.txt",
+              "download": true
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Potek dela ima dve opravili. test uporablja Ubuntu, izrecno namesti Android SDK 36 in build tools 35.0.0, testira odjemalca Python s simuliranimi odgovori, zažene Gradle in emulator x86_64 s KVM. release je odvisen od uspešnih preverjanj in dodeli id-token: write le opravilu izdaje. Akcija za Googlovo preverjanje pristnosti pridobi dostopni žeton z obsegom androidpublisher brez trajne datoteke s poverilnicami."
+        },
+        {
+          "kind": "code",
+          "label": "Osnovna nastavitev versionCode in versionName v Gradle",
+          "code": "android {\n    compileSdk 36\n    defaultConfig {\n        applicationId 'com.example.app'\n        minSdk 24\n        targetSdk 36\n        versionCode providers.gradleProperty('releaseVersionCode')\n            .map { it.toInteger() }.orElse(1).get()\n        versionName providers.gradleProperty('releaseVersionName')\n            .orElse('1.0.0').get()\n    }\n    buildFeatures {\n        buildConfig true\n    }\n}\n// In the app's production configuration, read these Gradle properties:\n// releaseAdmobAppId, releaseAdmobBannerId, releasePlayPublicKey"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Poveži releaseAdmobAppId, releaseAdmobBannerId in releasePlayPublicKey z nastavitvami Android SDK, manifestom ter BuildConfig ali viri. Primer predpostavlja nastavljeno monetizacijo. Za aplikacijo brez AdMob ali Billing iz gradnje release odstrani ustrezno preverjanje in tri lastnosti."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Odjemalec play_release.py ustvari urejanje, prebere pakete, datoteke APK in kanale ter z nastavljeno spodnjo mejo izbere naslednji versionCode. Opravilo zgradi nov AAB, ločeno kopijo podpiše z jarsigner in ključem PKCS12, preveri podpis, osveži žeton in ustvari novo urejanje. Odjemalec znova preveri kodo in se ustavi, če ima ciljni kanal osnutek ali postopno uvajanje. Naloži paket, posodobi kanal, preveri in potrdi urejanje. Ob napaki pred potrditvijo ga poskusi zavreči."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Končni točki :validate in :commit uporabljata POST brez telesa zahteve. Simulirani testi pokrivajo zaporedje klicev, dodelitev kode in zavrnitev pred nalaganjem, če je koda že uporabljena. Concurrency izdaje v repozitoriju izvaja zaporedno. Zaganjaj jih eno za drugo, ker lahko GitHub nadomesti čakajoči zagon."
+        },
+        {
+          "kind": "code",
+          "label": "Lokalna preverjanja pred potiskom",
+          "code": "python3 -m unittest discover -s scripts -p 'test_*.py'\n./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug\n./gradlew --no-daemon connectedDebugAndroidTest"
+        },
+        {
+          "kind": "paragraph",
+          "text": "connectedDebugAndroidTest potrebuje zagnan emulator ali priključeno napravo. Na Windows uporabi python in gradlew.bat. Primeri ne vsebujejo logike tvoje aplikacije. Pred uporabo preglej in prilagodi ime paketa, teste, podpisovanje, Gradle in nastavitve Play."
+        },
+        {
+          "kind": "links",
+          "label": "API in preverjanje pristnosti",
+          "items": [
+            {
+              "text": "Edits v Android Publisher API",
+              "href": "https://developers.google.com/android-publisher/edits"
+            },
+            {
+              "text": "Googlovo preverjanje pristnosti za GitHub Actions",
+              "href": "https://github.com/google-github-actions/auth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monetization",
+      "title": "6. Nastavi AdMob, Billing in preizkuševalce licenc",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Ta korak velja za aplikacije s pasicami in nakupi v aplikaciji, kot je Segnapunti."
+        },
+        {
+          "kind": "figure",
+          "image": "monetization.webp",
+          "alt": "Poti v AdMob do Aplikacij, oglasnih enot ter Zasebnosti in sporočil ter izdelki in javni ključ RSA v Play Console",
+          "caption": "Uporabi isti ID aplikacije. Google Play zagotovi lokalizirane cene."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Registriraj aplikacijo v AdMob → Aplikacije in ustvari oglasno enoto za pasico. ID aplikacije in ID oglasne enote vnesi v nastavitve izdaje. Med razvojem in diagnosticiranjem oglasov uporabljaj uradne testne ID-je.",
+            "V AdMob Zasebnost in sporočila nastavi ustrezna sporočila o privolitvi. Aplikacija z UMP preveri, ali sme zahtevati oglase, preden inicializira SDK. Next-Gen potrebuje ID aplikacije ob inicializaciji in v manifestu za UMP.",
+            "Odpri Play Console → Monetizacija → Izdelki. Ustvari in aktiviraj enkratni nepotrošni izdelek remove_ads_forever. Za mesečno možnost ustvari remove_ads_monthly s samodejno podaljšanim mesečnim osnovnim paketom z imenom monthly. Nastavi cene in razpoložljivost. Če so imena izdelkov drugačna, jih uskladi v kodi aplikacije.",
+            "Javni licenčni ključ RSA najdeš v nastavitvah monetizacije v Playu. Segnapunti lokalno preveri podpise in stanje nakupov, potrdi preverjene nakupe in ob odprtju aplikacije preveri obe vrsti izdelkov. Google za boljšo zaščito pred goljufijami priporoča preverjanje na strežniku in obravnavo preklicev."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Za simulirane nakupe nastavi še Upravljanje računa → Testiranje licenc, izberi in shrani želeni seznam e-poštnih naslovov, se prijavi v notranji kanal in namesti aplikacijo z istim računom. Preizkuševalci notranjega kanala in preizkuševalci licenc imajo različne namene."
+        },
+        {
+          "kind": "figure",
+          "image": "license-testing.webp",
+          "alt": "Navigacija do Testiranja licenc, Preizkuševalcev notranjega testiranja in upravljanja naročil aplikacij Play",
+          "caption": "Izberi seznam in shrani. Ilustracija je brez podatkov računa."
+        },
+        {
+          "kind": "paragraph",
+          "text": "V plačilu Google Play izberi testno plačilno sredstvo s samodejno odobritvijo in pred potrditvijo preveri, ali pogovorno okno transakcijo označi kot testno. Običajni preizkuševalci lahko opravijo prave nakupe. Po uspešnem nakupu bi morala pasica izginiti. Če želiš nepotrošni nakup ponoviti, poišči testno naročilo v Upravljanje računa → Upravljanje naročil aplikacij Play, ga vrni in prekliči ter znova odpri aplikacijo. Tudi naročnino je treba preklicati, da se dostop takoj konča."
+        },
+        {
+          "kind": "links",
+          "label": "Konzole in dokumentacija",
+          "items": [
+            {
+              "text": "AdMob",
+              "href": "https://admob.google.com/"
+            },
+            {
+              "text": "Next-Gen SDK",
+              "href": "https://developers.google.com/admob/android/next-gen/quick-start"
+            },
+            {
+              "text": "UMP in zasebnost",
+              "href": "https://developers.google.com/admob/android/next-gen/privacy"
+            },
+            {
+              "text": "Nastavitev Play Billing",
+              "href": "https://developer.android.com/google/play/billing/getting-ready"
+            },
+            {
+              "text": "Testni nakupi",
+              "href": "https://developer.android.com/google/play/billing/test"
+            },
+            {
+              "text": "Vračilo in preklic nakupov",
+              "href": "https://support.google.com/googleplay/android-developer/answer/2741495"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-release",
+      "title": "7. Ustvari oznako, objavi v notranjem testiranju in preveri",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Ko spremembe združiš v main, posodobi lokalno vejo in preveri commit, ki ga boš izdal. V tem primeru pripona alpha usmeri izdaje v notranji kanal."
+        },
+        {
+          "kind": "code",
+          "label": "Prva oznaka in spremljanje poteka dela",
+          "code": "git checkout main\ngit pull --ff-only\ngit tag -a v1.5.0-alpha.1 -m \"1.5.0 internal test\"\ngit push origin v1.5.0-alpha.1\n\n# To check the tag workflow:\ngh run list --workflow android-release.yml --branch v1.5.0-alpha.1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Odpri GitHub → Actions → Android CI and Play release in izberi zagon za v1.5.0-alpha.1. Preveri obe opravili in povzetek izdaje, ki navaja kanal in versionCode. Nato odpri Play Console → Notranje testiranje in potrdi nov paket."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Za popravek naredi nov commit v main in ustvari novo oznako. Ne premikaj in ne uporabljaj znova že izdane oznake. V resničnem primeru je druga oznaka alpha objavila versionCode 11."
+        },
+        {
+          "kind": "code",
+          "label": "Primer naslednje oznake po posodobitvi main",
+          "code": "git tag -a v1.5.0-alpha.2 -m \"Fix for internal testing\"\ngit push origin v1.5.0-alpha.2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Google Play lahko za dostavo posodobitve potrebuje nekaj minut, včasih tudi ur. Z vpisanim računom odpri isto povezavo za prijavo v notranje testiranje. Vidna različica 1.5.0 gradnje ne določa enolično. Za razlikovanje izdaj preveri versionCode."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Za zaprto ali odprto testiranje uporabi pripone beta ali rc, potem ko preveriš kanale, preizkuševalce, države in zahteve svojega računa. Stabilna produkcijska oznaka ob potisku zažene teste. Prava produkcijska izdaja zahteva ročni zagon na stabilni oznaki, izrecno potrditev in ločeno produkcijsko identiteto. Predloga uporablja stanje completed, torej uvedbo na 100 %."
+        },
+        {
+          "kind": "code",
+          "label": "Samo za načrtovano javno izdajo",
+          "code": "# Optional: only for an intentional production release.\ngit tag -a v1.5.0 -m \"1.5.0\"\ngit push origin v1.5.0\n# Wait for the tests, then explicitly confirm:\ngh workflow run android-release.yml --ref v1.5.0 -f confirm_production=true"
+        },
+        {
+          "kind": "links",
+          "label": "Viri",
+          "items": [
+            {
+              "text": "Testni kanali",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            },
+            {
+              "text": "Pregled in objava posodobitev",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9859654"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "problems",
+      "title": "8. Težave, na katere smo naleteli, in kako smo jih rešili",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Nekatere zgodnje različice niso bile združljive z orodji in napravami, ki smo jih uporabljali decembra 2026. Segnapunti je potreboval več popravkov, preden je potek dela postal zanesljiv. To so praktične izkušnje iz repozitorija in raziskave na resnični napravi."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Težava",
+            "Uporabljen popravek"
+          ],
+          "rows": [
+            [
+              "Namestitev SDK na runnerju",
+              "Ne predpostavljaj, da sta sdkmanager in določena platforma že na voljo. Dodan android-actions/setup-android s SDK 36 in build tools 35.0.0."
+            ],
+            [
+              "Prostor na disku za emulator",
+              "Navidezni userdata zmanjšan na 2 GB, na začasnem runnerju, ki ga gosti GitHub, pa sproščen prostor z odstranitvijo neuporabljenih knjižnic. Teh brisanj ne izvajaj na osebnih računalnikih."
+            ],
+            [
+              "Starejši API-ji Androida",
+              "Koda kamere je na API 24–29 uporabljala WindowInsets.CONSUMED. Dodano preverjanje različice Androida in združljiva poraba insetov, z ločenim preverjanjem izreza zaslona od API 28."
+            ],
+            [
+              "Testi v emulatorju, odvisni od jezika",
+              "Preverjanja italijanskih besedil so se izvajala v drugem jeziku. Dimni test zdaj začasno nastavi it-IT in na koncu obnovi prejšnji jezik."
+            ],
+            [
+              "Manjkajoči prevodi po namestitvi iz Playa",
+              "Izbirnik jezika brez povezave potrebuje vse vire. Za to aplikacijo je razdelitev AAB po jezikih onemogočena. To lahko poveča velikost prenosa."
+            ],
+            [
+              "Neveljavni ukazi lupine in zahteve Edits",
+              "Popravljeni izrazi Bash [[ ... ]], podpisovanje ločeno od gradnje Gradle in odstranjena prazna telesa JSON pri :validate in :commit. Simulirani testi odjemalca pokrivajo zaporedje API-ja."
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Najbolj vidna težava so bile manjkajoče pasice. Legacy Mobile Ads SDK 25.5.0 je na Androidu 16 vračal »Unable to obtain a JavascriptEngine«, čeprav je bil WebView posodobljen in telefon ponovno zagnan. Logcat je pokazal, da je inicializacija spodletela znotraj storitev Google Play. Drugi razvijalci so na forumu SDK poročali o enakem simptomu. Na dan pisanja vodnika je bil na voljo tudi Legacy 25.6.0. Naša nadzorovana primerjava zajema Legacy 25.5.0 in Next-Gen 1.7.0 na testnem telefonu. Pred izbiro različice SDK preveri trenutne opombe ob izdaji."
+        },
+        {
+          "kind": "figure",
+          "image": "diagnostics.webp",
+          "alt": "Diagnoza ADB: različica 10, Legacy SDK neuspešen, Next-Gen 1.7.0 naložen, različica 11 v notranjem testiranju",
+          "caption": "Nadzorovana primerjava na istem telefonu, samo z uradnimi testnimi oglasi."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Odločilni test je bila gradnja dveh majhnih, izoliranih aplikacij na istem telefonu z uradnimi Googlovimi testnimi enotami za pasice. Legacy je napako ponovil. GMA Next-Gen 1.7.0 je prikazal pasico. Google opisuje Next-Gen kot manj odvisen od medprocesne komunikacije. Zamenjavo smo preverili v celotni lokalni kopiji Segnapunti, preden smo jo prenesli v main."
+        },
+        {
+          "kind": "code",
+          "label": "Selitev SDK, preverjena v resničnem primeru",
+          "code": "// app/build.gradle (GMA Next-Gen)\nimplementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'\n// AndroidManifest.xml: keep the AdMob application ID for UMP.\n// Initialize MobileAds on a background thread after checking consent;\n// use BannerAdRequest + AdLoadCallback<BannerAd> to load the banner.\n// Official adaptive test banner: ca-app-pub-3940256099942544/9214589741"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Selitev je inicializacijo prestavila v nit v ozadju, posodobila API-je za pasice in povratne klice uporabniškega vmesnika poslala v glavno nit. Preverjanji privolitve UMP in upravičenj Billing sta ostali v aplikaciji. Lokalna gradnja in Android Lint sta uspela, nato je GitHub Actions opravil dimne teste v emulatorju in izdajo v1.5.0-alpha.2 naložil v notranje testiranje."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Po nalaganju je telefon še vedno poročal versionCode 10 in staro SDK. VersionName je ostal 1.5.0. Ko je posodobitev na versionCode 11 prispela, se je pasica pojavila, simuliran nakup pa jo je pravilno skril. Nauk: preden obtožiš predlagani popravek, preveri nameščeno gradnjo."
+        },
+        {
+          "kind": "code",
+          "label": "Preverjanja ADB v Linuxu / WSL (zamenjaj paket)",
+          "code": "adb devices -l\nadb shell dumpsys package com.example.app | grep -E 'versionCode=|versionName=|installerPackageName='\nadb logcat -d -s SegnapuntiAds SegnapuntiBilling Ads"
+        },
+        {
+          "kind": "code",
+          "label": "Filter versionCode v PowerShellu",
+          "code": "adb shell dumpsys package com.example.app | Select-String 'versionCode=|versionName=|installerPackageName='"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Izvirni dnevniki so vsebovali tudi identifikatorje naprave in podrobnosti storitev. V javnih poročilih deli le ustrezno napako, različico Androida, SDK in ponovljiv rezultat testa. Odstrani ID-je naprav, žetone, e-poštne naslove in podatke računa."
+        },
+        {
+          "kind": "links",
+          "label": "Viri in dodatno branje",
+          "items": [
+            {
+              "text": "Diagnostika napak AdMob",
+              "href": "https://developers.google.com/admob/android/ad-load-errors"
+            },
+            {
+              "text": "Mednarodni forum Google Mobile Ads SDK",
+              "href": "https://groups.google.com/g/google-admob-ads-sdk/c/_ToTcxuO6FQ"
+            },
+            {
+              "text": "Prednosti Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/migration/benefits"
+            },
+            {
+              "text": "Vodnik za selitev na Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/migration"
+            },
+            {
+              "text": "Opombe ob izdaji Legacy AdMob",
+              "href": "https://developers.google.com/admob/android/rel-notes"
+            },
+            {
+              "text": "Testna pasica Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/banner"
+            },
+            {
+              "text": "Nastavitev razdelitve po jezikih",
+              "href": "https://developer.android.com/guide/app-bundle/configure-base"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "9. Lokalno zaženi preverjanja",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Najpreprostejši način za ponovitev gradnje in preverjanj lint je Gradle z Android SDK in Javo. Samostojno gostovan runner GitHub na Ubuntuju izvede pravi potek dela GitHub in na tvoji strojni opremi ohrani OIDC. Na dan pisanja vodnika izvajanje na lastnem runnerju ne porablja vključene kvote računanja za runnerje, ki jih gosti GitHub. Še vedno veljajo stroški tvoje infrastrukture ter kvote za artefakte in predpomnilnik."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Docker in act lahko simulirata nekatere Actions. act nima URL-ja OIDC iz GitHuba, zato objave WIF iz tega poteka dela ni mogoče ponoviti brez sprememb. Emulator v Linuxu potrebuje dostop do KVM, domači Android Emulator v Windows pa lahko uporablja WHPX. V Docker Desktop in WSL2 preveri /dev/kvm v dejanskem zaledju, ne le na gostitelju."
+        },
+        {
+          "kind": "code",
+          "label": "Preverjanje KVM (gostitelj Linux)",
+          "code": "ls -l /dev/kvm\n# Only after an administrator checks the CPU and module:\n# sudo modprobe kvm-amd  # AMD CPU\n# sudo modprobe kvm-intel  # Intel CPU\n# In an already configured Linux container:\ndocker run --rm --device=/dev/kvm ubuntu:24.04 ls -l /dev/kvm"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Na našem testnem računalniku so moduli KVM obstajali, naprava pa je manjkala, dokler nismo začasno naložili modula AMD. KVM_CREATE_VM iz vsebnika Docker je uspel. Zagon pravega emulatorja je ločen korak preverjanja. Ukazov za čiščenje z enkratnega runnerja GitHub ne kopiraj na svoj računalnik."
+        },
+        {
+          "kind": "links",
+          "label": "Viri",
+          "items": [
+            {
+              "text": "Samostojno gostovani runnerji GitHub",
+              "href": "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners"
+            },
+            {
+              "text": "Omejitve act",
+              "href": "https://nektosact.com/not_supported.html"
+            },
+            {
+              "text": "Pospeševanje Android Emulatorja",
+              "href": "https://developer.android.com/studio/run/emulator-acceleration"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

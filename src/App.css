@@ -851,3 +851,40 @@ details[open] > .home-category-button .home-category-chevron {
 }
 
 a.kitchen-recipe-card, a.home-services-button { text-decoration: none; }
+
+.guide-preview-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-preview-card {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.guide-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #405464;
+  border-radius: 10px;
+}
+
+.guide-preview-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 550px) {
+  .guide-preview-card {
+    grid-template-columns: 1fr;
+  }
+}

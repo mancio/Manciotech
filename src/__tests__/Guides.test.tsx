@@ -32,11 +32,18 @@ test("Italian guide index opens the dated illustrated walkthrough and downloads"
     expect(within(screen.getByRole("navigation", {name: "In questa guida"})).getByText(/Creare un tag/)).toHaveAttribute("href", "#first-release");
 });
 
-test("English guide and other site languages use the published English article", () => {
-    const {unmount} = renderGuides("EN", ANDROID_PIPELINE_GUIDE);
-    expect(screen.getByRole("heading", {name: /Publish an Android app/, level: 1})).toBeInTheDocument();
-    unmount();
-    renderGuides("PL", ANDROID_PIPELINE_GUIDE);
-    expect(screen.getByRole("main")).toHaveAttribute("lang", "en");
-    expect(screen.getByRole("heading", {name: /Publish an Android app/, level: 1})).toBeInTheDocument();
+test("every site language shows the guide in its own language", () => {
+    const headings: Record<SiteLanguage, RegExp> = {
+        IT: /Pubblicare un’app Android/, EN: /Publish an Android app/, PL: /Publikacja aplikacji na Androida/,
+        DE: /Eine Android-App mit GitHub Actions/, FR: /Publier une app Android/, ES: /Publicar una app Android/,
+        PT: /Publicar uma app Android/, SL: /Objava aplikacije za Android/,
+    };
+    for (const [language, heading] of Object.entries(headings) as [SiteLanguage, RegExp][]) {
+        localStorage.clear();
+        const {unmount} = renderGuides(language, ANDROID_PIPELINE_GUIDE);
+        expect(screen.getByRole("main")).toHaveAttribute("lang", language.toLowerCase());
+        expect(screen.getByRole("heading", {name: heading, level: 1})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "android-release.yml"})).toHaveAttribute("download", "android-release.yml");
+        unmount();
+    }
 });

@@ -2,7 +2,7 @@ import {Link, useLocation} from "react-router-dom";
 import {useSiteLanguage, useSitePath} from "../i18n/SiteLanguage";
 import {GUIDES, ANDROID_PIPELINE_GUIDE} from "../logic/Names";
 import {unlocalizedPath} from "../logic/localizedPaths";
-import {androidGuide, GUIDE_ASSETS, GUIDE_DATE, guideLanguage, guideNav, type GuideBlock} from "../data/androidGuide";
+import {androidGuide, GUIDE_ASSETS, GUIDE_DATE, guideNav, type GuideBlock} from "../data/androidGuide";
 import "./Guides.css";
 
 function GuideContent({block}: {block: GuideBlock}) {
@@ -48,8 +48,7 @@ export default function Guides() {
     const {language} = useSiteLanguage();
     const sitePath = useSitePath();
     const {pathname} = useLocation();
-    const contentLanguage = guideLanguage(language);
-    const copy = androidGuide[contentLanguage];
+    const copy = androidGuide[language];
     const nav = guideNav[language];
     const isArticle = unlocalizedPath(pathname) === ANDROID_PIPELINE_GUIDE;
 
@@ -60,7 +59,7 @@ export default function Guides() {
                 <h1>{nav.label}</h1>
                 <p>{nav.intro}</p>
             </header>
-            <article className="guide-index-card" lang={contentLanguage.toLowerCase()}>
+            <article className="guide-index-card">
                 <img src={GUIDE_ASSETS + "guides-cover.webp"} alt="" width="600" height="400" />
                 <div>
                     <p className="guide-date"><time dateTime={GUIDE_DATE}>{copy.date}</time></p>
@@ -72,7 +71,7 @@ export default function Guides() {
         </main>;
     }
 
-    return <main className="guides-page" lang={contentLanguage.toLowerCase()}>
+    return <main className="guides-page" lang={language.toLowerCase()}>
         <Link className="guide-back" to={sitePath(GUIDES)}>← {copy.back}</Link>
         <article className="guide-article">
             <header className="guides-header">

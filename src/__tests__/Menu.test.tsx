@@ -46,6 +46,8 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
     fireEvent.click(categories[2]);
     fireEvent.click(categories[3]);
     expect(guides.getByRole('link', {name: /Publish an Android app/})).toHaveAttribute('href', '/en/guides/android-play-pipeline');
+    expect(guides.getAllByRole('link')).toHaveLength(1);
+    expect(guides.getByRole('listitem').querySelector('img')).toHaveAttribute('src', '/guides/android-pipeline/pipeline-flow.webp');
     expect(desktop.getByText('MancioPIIRemover')).toBeVisible();
     expect(android.getByText('Odpady w planie')).toBeVisible();
     for (const button of categories) {

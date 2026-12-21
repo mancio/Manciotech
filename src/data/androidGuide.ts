@@ -1,4 +1,10 @@
 import type {SiteLanguage} from "../i18n/locales";
+import pl from "./guides/androidPipeline.pl.json";
+import de from "./guides/androidPipeline.de.json";
+import fr from "./guides/androidPipeline.fr.json";
+import es from "./guides/androidPipeline.es.json";
+import pt from "./guides/androidPipeline.pt.json";
+import sl from "./guides/androidPipeline.sl.json";
 
 export const GUIDE_DATE = "2026-12-21";
 export const GUIDE_ASSETS = "/guides/android-pipeline/";
@@ -66,7 +72,7 @@ export const guideNav: Record<SiteLanguage, {label: string; intro: string; read:
     }
 };
 
-export const androidGuide: Record<"IT" | "EN", GuideCopy> = {
+const originalGuide: Record<"IT" | "EN", GuideCopy> = {
     "IT": {
         "title": "Pubblicare un’app Android su Google Play con GitHub Actions",
         "description": "Guida pratica alla CI/CD Android con OIDC, Workload Identity Federation, firma AAB e canali di test. Il caso reale di Segnapunti su Android 16.",
@@ -1441,6 +1447,12 @@ export const androidGuide: Record<"IT" | "EN", GuideCopy> = {
     }
 };
 
-export function guideLanguage(language: SiteLanguage): "IT" | "EN" {
-    return language === "IT" ? "IT" : "EN";
-}
+export const androidGuide: Record<SiteLanguage, GuideCopy> = {
+    ...originalGuide,
+    PL: pl as GuideCopy,
+    DE: de as GuideCopy,
+    FR: fr as GuideCopy,
+    ES: es as GuideCopy,
+    PT: pt as GuideCopy,
+    SL: sl as GuideCopy,
+};

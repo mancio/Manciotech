@@ -15,7 +15,7 @@ const {servicesTranslations} = require('../src/i18n/servicesTranslations.ts');
 const {homeTranslations} = require('../src/i18n/homeTranslations.ts');
 const {segnapuntiInviteTranslations, segnapuntiScreenshots} = require('../src/i18n/segnapuntiInviteTranslations.ts');
 const {siteOwnerDetails} = require('../src/data/siteOwner.ts');
-const {androidGuide, guideLanguage, guideNav, GUIDE_ASSETS, GUIDE_DATE} = require('../src/data/androidGuide.ts');
+const {androidGuide, guideNav, GUIDE_ASSETS, GUIDE_DATE} = require('../src/data/androidGuide.ts');
 const {CONTACT_EMAIL} = require('../src/logic/contact.ts');
 
 const origin = 'https://manciotech.net';
@@ -116,8 +116,8 @@ function writeHome(language, url) {
                 subheading('Odpady w planie') + paragraph(t.harmono) + paragraph(t.androidComingSoon)
                 + subheading('Segnapunti') + paragraph(t.segnapuntiDescription) + paragraph(t.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS[language], t.segnapuntiInvite))
             + homeCategory(guideNav[language].label, GUIDE_ASSETS + 'guides-cover.webp',
-                link(local(routes.ANDROID_PIPELINE_GUIDE), androidGuide[guideLanguage(language)].title)
-                + paragraph(androidGuide[guideLanguage(language)].description) + link(local(routes.GUIDES), guideNav[language].label))
+                link(local(routes.ANDROID_PIPELINE_GUIDE), androidGuide[language].title)
+                + paragraph(androidGuide[language].description))
             + subheading(t.servicesTitle) + paragraph(t.servicesIntro)
             + link(routes.SERVICE_PATHS[language], servicesTranslations[language].homeButton)
             + list(LANGUAGES.map(code => link(localizedPath('/',code), LANGUAGE_NAMES[code]))) + '</div>',
@@ -150,26 +150,24 @@ function guideBlockHtml(block) {
         default: throw Error('Unknown guide block: ' + block.kind);
     }
 }
-const guideAlternates = base => ({EN: localizedPath(base, 'EN'), IT: localizedPath(base, 'IT'), 'x-default': base});
+const guideAlternates = base => ({...pathsFor(base), 'x-default': base});
 for (const [language, url] of [...Object.entries(pathsFor(routes.GUIDES)), ['EN', routes.GUIDES]]) {
-    const copy = androidGuide[guideLanguage(language)];
+    const copy = androidGuide[language];
     const nav = guideNav[language];
     const articleUrl = localizedPath(routes.ANDROID_PIPELINE_GUIDE, language);
     writePage({url, lang: language.toLowerCase(), alternates: guideAlternates(routes.GUIDES),
-        indexable: language === 'IT' || language === 'EN',
         title: nav.label + ' | MancioTech', description: nav.intro,
         image: GUIDE_ASSETS + 'guides-cover.webp',
         content: '<div class="guides-page">' + heading(nav.label) + paragraph(nav.intro)
-            + '<article class="guide-index-card" lang="' + guideLanguage(language).toLowerCase() + '">'
+            + '<article class="guide-index-card">'
             + '<img src="' + GUIDE_ASSETS + 'guides-cover.webp" alt="" width="600" height="400">'
             + '<div><p><time datetime="' + GUIDE_DATE + '">' + escapeHtml(copy.date) + '</time></p>'
             + '<h2>' + link(articleUrl, copy.title) + '</h2>' + paragraph(copy.description) + '</div></article></div>'});
 }
 for (const [language, url] of [...Object.entries(pathsFor(routes.ANDROID_PIPELINE_GUIDE)), ['EN', routes.ANDROID_PIPELINE_GUIDE]]) {
-    const copy = androidGuide[guideLanguage(language)];
-    const lang = guideLanguage(language).toLowerCase();
+    const copy = androidGuide[language];
+    const lang = language.toLowerCase();
     writePage({url, lang, alternates: guideAlternates(routes.ANDROID_PIPELINE_GUIDE),
-        indexable: language === 'IT' || language === 'EN',
         title: copy.title + ' | MancioTech', description: copy.description,
         image: GUIDE_ASSETS + 'guides-cover.webp',
         schema: {'@context':'https://schema.org', '@type':'Article', headline:copy.title,

@@ -1,0 +1,690 @@
+{
+  "title": "Publier une app Android sur Google Play avec GitHub Actions",
+  "description": "Un guide pratique de CI/CD Android avec OIDC, Workload Identity Federation, signature AAB et canaux de test. Retour d’expérience de Segnapunti sur Android 16.",
+  "date": "21 décembre 2026",
+  "dateLabel": "Écrit le",
+  "intro": "Ce guide suit la publication réelle de Segnapunti 1.5.0. Il mène un dépôt Android jusqu’aux tests internes de Google Play, avec une authentification temporaire, des Android App Bundles (AAB) signés, des contrôles automatiques et un diagnostic concret des problèmes rencontrés. Le tag v1.5.0-alpha.2 (versionCode 11) a corrigé l’absence de bannières sur le téléphone Android 16 utilisé pour les tests.",
+  "toc": "Dans ce guide",
+  "back": "Retour aux guides",
+  "sourceNote": "Les cartes de navigation illustrées utilisent des valeurs d’exemple. Sélectionnez une image pour l’ouvrir en taille réelle. Les libellés des consoles peuvent varier selon la langue, le compte et les mises à jour ultérieures de Google ou GitHub.",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Comment fonctionne le pipeline",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Pousser un tag de version sur un commit de main déclenche GitHub Actions. Le job test valide le tag, compile le projet, exécute lint et des tests de fumée sur émulateur. Si les contrôles réussissent, le job release reçoit un jeton Google temporaire via OIDC, attribue un versionCode, compile et signe le bundle, l’envoie et valide la modification Play."
+        },
+        {
+          "kind": "figure",
+          "image": "pipeline-flow.webp",
+          "alt": "Tag Git, contrôles CI automatiques, OIDC, signature AAB et tests internes",
+          "caption": "Le chemin réellement suivi par la version corrective."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Tag Git",
+            "Canal Play",
+            "Déclencheur"
+          ],
+          "rows": [
+            [
+              "v1.5.0-alpha.1",
+              "Tests internes (internal)",
+              "Push du tag"
+            ],
+            [
+              "v1.5.0-beta.1",
+              "Tests fermés (alpha par défaut)",
+              "Push du tag"
+            ],
+            [
+              "v1.5.0-rc.1",
+              "Tests ouverts (beta)",
+              "Push du tag"
+            ],
+            [
+              "v1.5.0",
+              "Production",
+              "Tests au push, publication par exécution manuelle et confirmation"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Les suffixes Git sont des conventions de ce workflow. Les identifiants des canaux Play doivent correspondre à ceux configurés dans votre compte. La version affichée peut rester 1.5.0 tandis que le versionCode augmente à chaque bundle publié."
+        }
+      ]
+    },
+    {
+      "id": "play-setup",
+      "title": "1. Préparer l’app dans la Google Play Console",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Il vous faut un compte développeur Play validé, une app Android avec son identifiant d’application définitif, l’accès à un dépôt GitHub et un projet Google Cloud. L’exemple utilise Java 17, le wrapper Gradle, compileSdk et targetSdk 36 (Android 16) et minSdk 24. Vérifiez les exigences Play et les versions de SDK actuelles pour votre projet."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Ouvrez la Google Play Console et créez l’app avec son nom, sa langue, son type et sa distribution. Remplissez les déclarations applicables, la fiche du Store, la Sécurité des données, les règles de confidentialité et les exigences de test propres au compte.",
+            "Ouvrez Tester et publier → Intégrité de l’application pour vérifier la Signature d’application Play. La clé d’importation signe le bundle que vous envoyez. Google utilise la clé de signature d’application pour les APK distribués aux utilisateurs.",
+            "Créez une clé d’importation PKCS12 uniquement si l’app n’en a pas encore d’enregistrée. Pour une app existante, utilisez sa clé autorisée existante. Conservez une sauvegarde protégée du fichier et des mots de passe.",
+            "Préparez une première version manuelle dans Tester et publier → Tests → Tests internes. Importez un AAB signé et sélectionnez une liste de testeurs. L’app et un premier artefact doivent exister dans la Play Console avant d’utiliser les opérations Edits de l’API de publication."
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Exemple pour une nouvelle app · machine de confiance avec Java et Gradle",
+          "code": "keytool -genkeypair -v -storetype PKCS12 -keystore upload.p12 \\\n  -alias upload -keyalg RSA -keysize 2048 -validity 10000\nkeytool -list -storetype PKCS12 -keystore upload.p12\n\n./gradlew --no-daemon bundleRelease\njarsigner -keystore upload.p12 -storetype PKCS12 \\\n  -signedjar app-release-signed.aab \\\n  app/build/outputs/bundle/release/app-release.aab upload\njarsigner -verify app-release-signed.aab"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Les commandes demandent les mots de passe de façon interactive. Si votre build Gradle a déjà une configuration de signature, utilisez le bundle effectivement signé et évitez de le signer une seconde fois."
+        },
+        {
+          "kind": "figure",
+          "image": "play-console.webp",
+          "alt": "Chemins de la Google Play Console vers Tests internes, Intégrité de l’application, Utilisateurs et autorisations et Explorateur d’app bundle",
+          "caption": "Ouvrez ces zones dans la Play Console. Utilisez l’Explorateur d’app bundle pour vérifier les version codes historiques."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Certains nouveaux comptes développeur personnels doivent effectuer des tests fermés avant d’obtenir l’accès à la production. Les tests internes servent à la validation précoce. Les exigences pour un déploiement public dépendent du compte."
+        },
+        {
+          "kind": "links",
+          "label": "Consoles et documentation officielles",
+          "items": [
+            {
+              "text": "Google Play Console",
+              "href": "https://play.google.com/console"
+            },
+            {
+              "text": "Signature d’application Play",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9842756"
+            },
+            {
+              "text": "Configurer les tests",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            },
+            {
+              "text": "Exigences de test pour les nouveaux comptes personnels",
+              "href": "https://support.google.com/googleplay/android-developer/answer/14151465"
+            },
+            {
+              "text": "Google Play Developer API — Edits",
+              "href": "https://developers.google.com/android-publisher/edits"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "title": "2. Configurer Google Cloud et OIDC",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "L’objectif est que GitHub Actions emprunte l’identité d’un compte de service uniquement pendant une publication, sans télécharger ni stocker de clé JSON longue durée. Workload Identity Federation (WIF) utilise le jeton OIDC signé de GitHub pour obtenir des identifiants Google de courte durée."
+        },
+        {
+          "kind": "figure",
+          "image": "google-cloud.webp",
+          "alt": "Chemins du menu Google Cloud pour les API, les comptes de service, Workload Identity Federation et la liaison IAM",
+          "caption": "La carte de navigation de la Cloud Console. Vous pouvez faire les mêmes opérations dans Cloud Shell avec gcloud."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sélectionnez ou créez votre projet Google Cloud. Activez Google Play Android Developer API, IAM, IAM Service Account Credentials API et Security Token Service.",
+            "Trouvez les identifiants numériques immuables du dépôt et de son propriétaire. Utilisez-les dans les conditions du fournisseur plutôt que de vous fier uniquement à des noms réutilisables.",
+            "Créez un pool WIF et un compte de service pour les versions de test. Si vous avez aussi besoin de la production, créez un pool et une identité séparés avec des autorisations Play différentes.",
+            "Définissez sur le fournisseur OpenID Connect l’émetteur GitHub, le mappage des claims et la condition. Limitez-le à votre dépôt, votre workflow et aux tags autorisés. Exigez workflow_dispatch pour la production et liez le principal fédéré au compte de service via roles/iam.workloadIdentityUser."
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Trouver les identifiants numériques avec GitHub CLI",
+          "code": "gh auth login\ngh api repos/OWNER/REPOSITORY --jq '.id'\ngh api repos/OWNER/REPOSITORY --jq '.owner.id'"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ouvrez Cloud Shell et remplacez les valeurs d’exemple ci-dessous. La boucle crée uniquement l’identité de test. Ajoutez production à la boucle si une identité de production séparée est nécessaire. Si des ressources existent déjà, examinez leur configuration et modifiez seulement ce qui est requis."
+        },
+        {
+          "kind": "code",
+          "label": "Configuration WIF · Bash",
+          "code": "set -euo pipefail\nPROJECT_ID=\"your-cloud-project-id\"\nREPO=\"OWNER/REPOSITORY\"\nREPO_ID=\"YOUR_REPOSITORY_ID\"\nOWNER_ID=\"YOUR_OWNER_ID\"\ngcloud config set project \"$PROJECT_ID\"\nPROJECT_NUMBER=$(gcloud projects describe \"$PROJECT_ID\" --format=\"value(projectNumber)\")\ngcloud services enable androidpublisher.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com\n\nCOMMON=\"assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID' && assertion.workflow_ref.startsWith('$REPO/.github/workflows/android-release.yml@refs/tags/')\"\nTEST_CONDITION=\"$COMMON && assertion.ref.matches('^refs/tags/v[0-9]+[.][0-9]+[.][0-9]+-(alpha|beta|rc)[.][1-9][0-9]*$')\"\nPROD_CONDITION=\"$COMMON && assertion.ref.matches('^refs/tags/v[0-9]+[.][0-9]+[.][0-9]+$') && assertion.event_name == 'workflow_dispatch'\"\n\n# Use \"test production\" only when you need both identities.\nfor STAGE in test; do\n  POOL=\"android-play-$STAGE\"\n  SA=\"android-play-$STAGE\"\n  SA_EMAIL=\"$SA@$PROJECT_ID.iam.gserviceaccount.com\"\n  if [ \"$STAGE\" = test ]; then\n    CONDITION=\"$TEST_CONDITION\"\n  else\n    CONDITION=\"$PROD_CONDITION\"\n  fi\n  gcloud iam service-accounts create \"$SA\" --display-name=\"Android Play $STAGE\"\n  gcloud iam workload-identity-pools create \"$POOL\" --location=global --display-name=\"Android Play $STAGE\"\n  gcloud iam workload-identity-pools providers create-oidc github \\\n    --location=global --workload-identity-pool=\"$POOL\" \\\n    --issuer-uri=\"https://token.actions.githubusercontent.com\" \\\n    --attribute-mapping=\"google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.repository_owner_id=assertion.repository_owner_id,attribute.workflow_ref=assertion.workflow_ref,attribute.ref=assertion.ref,attribute.event_name=assertion.event_name\" \\\n    --attribute-condition=\"$CONDITION\"\n  gcloud iam service-accounts add-iam-policy-binding \"$SA_EMAIL\" \\\n    --role=roles/iam.workloadIdentityUser \\\n    --member=\"principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/$REPO_ID\"\n  printf \"%s provider: projects/%s/locations/global/workloadIdentityPools/%s/providers/github\\n\" \"$STAGE\" \"$PROJECT_NUMBER\" \"$POOL\"\n  printf \"%s service account: %s\\n\" \"$STAGE\" \"$SA_EMAIL\"\ndone"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Notez le chemin de ressource du fournisseur et l’adresse e-mail du compte de service obtenus. Ce sont des identifiants de configuration. Évitez d’inclure sans nécessité de vrais identifiants d’infrastructure dans des guides ou dépôts publics. Laissez aux modifications des stratégies IAM le temps de se propager."
+        },
+        {
+          "kind": "links",
+          "label": "Références",
+          "items": [
+            {
+              "text": "Google Cloud Console",
+              "href": "https://console.cloud.google.com/"
+            },
+            {
+              "text": "Workload Identity Federation pour les pipelines de déploiement",
+              "href": "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"
+            },
+            {
+              "text": "Configurer Google Play Developer API",
+              "href": "https://developers.google.com/android-publisher/getting_started"
+            },
+            {
+              "text": "GitHub Action d’authentification Google",
+              "href": "https://github.com/google-github-actions/auth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play-permissions",
+      "title": "3. Autoriser l’identité dans la Play Console",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Créer un compte de service Google Cloud ne lui donne à lui seul aucun accès au catalogue Play. Ouvrez Gérer le compte → Utilisateurs et autorisations et invitez l’adresse e-mail du compte de service. Limitez la visibilité et les autorisations à l’app concernée."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Identité de test : accordez l’accès aux informations de l’app nécessaires pour déterminer le versionCode et l’autorisation de publier sur les canaux de test. Excluez les autorisations de publication en production.",
+            "Identité de production, si configurée : accordez uniquement les autorisations de publication en production et de lecture nécessaires, séparément de celle de test. Laissez désactivés l’accès financier, la gestion des commandes et l’administration globale, sauf besoin distinct.",
+            "Dans Tests internes → Testeurs, sélectionnez la liste et récupérez le lien d’inscription. Dans l’Explorateur d’app bundle, identifiez le versionCode le plus élevé jamais importé, y compris les versions inactives ou abandonnées. Utilisez-le comme plancher de sécurité."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Le pipeline de publication utilise les autorisations de Play Developer API pour publier une app. La monétisation et la gestion des commandes se configurent séparément."
+        },
+        {
+          "kind": "links",
+          "label": "Références",
+          "items": [
+            {
+              "text": "Compte de service et autorisations Play",
+              "href": "https://developers.google.com/android-publisher/getting_started"
+            },
+            {
+              "text": "Configurer les canaux de test",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "title": "4. Configurer les variables et secrets GitHub Actions",
+      "blocks": [
+        {
+          "kind": "figure",
+          "image": "github-settings.webp",
+          "alt": "Chemins GitHub vers Settings Secrets and variables Actions, Rulesets et Actions du workflow",
+          "caption": "Les variables configurent la publication. Les secrets protègent les données de signature."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ouvrez Settings → Secrets and variables → Actions dans votre dépôt. Créez les variables et secrets de dépôt indiqués. Remplacez les valeurs d’exemple par votre propre configuration. L’AAB signé est compilé sur un runner temporaire."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Variable de dépôt",
+            "Valeur / rôle"
+          ],
+          "rows": [
+            [
+              "PLAY_PACKAGE_NAME",
+              "com.example.app"
+            ],
+            [
+              "WIF_TEST_PROVIDER",
+              "projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/android-play-test/providers/github"
+            ],
+            [
+              "PLAY_TEST_SERVICE_ACCOUNT",
+              "android-play-test@YOUR_PROJECT.iam.gserviceaccount.com"
+            ],
+            [
+              "WIF_PRODUCTION_PROVIDER / PLAY_PRODUCTION_SERVICE_ACCOUNT",
+              "Valeurs de production séparées, seulement si configurées"
+            ],
+            [
+              "ADMOB_APP_ID / ADMOB_BANNER_ID / PLAY_PUBLIC_KEY",
+              "Vos identifiants AdMob et la clé RSA publique de Play"
+            ],
+            [
+              "PLAY_VERSION_CODE_FLOOR",
+              "versionCode historique le plus élevé, par ex. 9"
+            ],
+            [
+              "PLAY_INTERNAL_TRACK / PLAY_CLOSED_TRACK / PLAY_OPEN_TRACK",
+              "internal / alpha / beta (ou les identifiants réels)"
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Secret de dépôt",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "KEYSTORE_BASE64",
+              "Fichier PKCS12 d’origine encodé en Base64"
+            ],
+            [
+              "KEYSTORE_PASSWORD",
+              "Mot de passe du keystore"
+            ],
+            [
+              "KEY_ALIAS",
+              "Alias de la clé d’importation"
+            ],
+            [
+              "KEY_PASSWORD",
+              "Mot de passe de la clé, seulement s’il diffère de celui du keystore"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "label": "Définir les secrets sans afficher le keystore (Linux / WSL)",
+          "code": "# In a trusted Bash environment (Linux / WSL).\nbase64 -w 0 upload.p12 | gh secret set KEYSTORE_BASE64 -R OWNER/REPOSITORY\ngh secret set KEYSTORE_PASSWORD -R OWNER/REPOSITORY\ngh secret set KEY_ALIAS -R OWNER/REPOSITORY\n# Only if different from the keystore password:\ngh secret set KEY_PASSWORD -R OWNER/REPOSITORY"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sur macOS, utilisez base64 -i upload.p12 dans la première commande. Sur Windows, utilisez l’interface GitHub ou WSL. Gardez le keystore, ses données encodées, les mots de passe, jetons et clés privées hors des fichiers du projet, des captures d’écran et des logs. Base64 encode des octets et n’assure aucune confidentialité."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Protégez main et les tags de version avec des rulesets si votre offre le permet. Assurez-vous que seuls les contributeurs autorisés peuvent modifier le workflow ou créer des tags correspondant à la condition du fournisseur. Les actions de l’exemple sont épinglées aux SHA de commit utilisés pour la configuration de Segnapunti."
+        },
+        {
+          "kind": "links",
+          "label": "Documentation GitHub",
+          "items": [
+            {
+              "text": "Utiliser les secrets Actions",
+              "href": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets"
+            },
+            {
+              "text": "Stocker des informations dans les variables Actions",
+              "href": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/store-information-in-variables"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "title": "5. Ajouter les fichiers du pipeline au projet",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Téléchargez les trois exemples. Ce sont une adaptation générique du pipeline réel, avec des noms de projet et de package à remplacer. Enregistrez-les sous .github/workflows/android-release.yml, scripts/play_release.py et scripts/test_play_release.py. Le modèle suppose un module Android nommé app. Adaptez le chemin du bundle et les tâches Gradle si votre projet est différent."
+        },
+        {
+          "kind": "links",
+          "label": "Télécharger les fichiers d’exemple",
+          "items": [
+            {
+              "text": "android-release.yml",
+              "href": "/guides/android-pipeline/examples/android-release.yml.txt",
+              "download": true
+            },
+            {
+              "text": "play_release.py",
+              "href": "/guides/android-pipeline/examples/play_release.py.txt",
+              "download": true
+            },
+            {
+              "text": "test_play_release.py",
+              "href": "/guides/android-pipeline/examples/test_play_release.py.txt",
+              "download": true
+            }
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Le workflow comporte deux jobs. test utilise Ubuntu, installe explicitement Android SDK 36 et les build tools 35.0.0, teste le client Python avec des réponses simulées, exécute Gradle et démarre un émulateur x86_64 avec KVM. release dépend de la réussite des contrôles et accorde id-token: write uniquement au job de publication. L’action d’authentification Google obtient un jeton d’accès avec le scope androidpublisher sans fichier d’identifiants persistant."
+        },
+        {
+          "kind": "code",
+          "label": "Configuration Gradle essentielle de versionCode et versionName",
+          "code": "android {\n    compileSdk 36\n    defaultConfig {\n        applicationId 'com.example.app'\n        minSdk 24\n        targetSdk 36\n        versionCode providers.gradleProperty('releaseVersionCode')\n            .map { it.toInteger() }.orElse(1).get()\n        versionName providers.gradleProperty('releaseVersionName')\n            .orElse('1.0.0').get()\n    }\n    buildFeatures {\n        buildConfig true\n    }\n}\n// In the app's production configuration, read these Gradle properties:\n// releaseAdmobAppId, releaseAdmobBannerId, releasePlayPublicKey"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reliez releaseAdmobAppId, releaseAdmobBannerId et releasePlayPublicKey aux paramètres Android SDK, au manifeste et à BuildConfig ou aux ressources. L’exemple suppose que la monétisation est configurée. Pour une app sans AdMob ni Billing, retirez le contrôle correspondant et les trois propriétés du build release."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Le client play_release.py crée une modification, lit les bundles, APK et canaux et utilise le plancher configuré pour choisir le versionCode suivant. Le job compile le nouvel AAB, signe une copie séparée avec jarsigner et la clé PKCS12, vérifie la signature, actualise le jeton et crée une nouvelle modification. Le client vérifie à nouveau le code et s’arrête si le canal cible a un brouillon ou un déploiement progressif. Il envoie le bundle, met à jour le canal, valide et applique la modification. En cas d’échec avant l’application, il tente de l’abandonner."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Les points de terminaison :validate et :commit utilisent POST sans corps de requête. Des tests simulés couvrent la séquence d’appels, l’attribution du code et le refus avant envoi si le code est déjà utilisé. Concurrency sérialise les publications dans le dépôt. Lancez-les une par une, car GitHub peut remplacer une exécution en attente."
+        },
+        {
+          "kind": "code",
+          "label": "Contrôles locaux avant le push",
+          "code": "python3 -m unittest discover -s scripts -p 'test_*.py'\n./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug\n./gradlew --no-daemon connectedDebugAndroidTest"
+        },
+        {
+          "kind": "paragraph",
+          "text": "connectedDebugAndroidTest nécessite un émulateur en marche ou un appareil connecté. Sur Windows, utilisez python et gradlew.bat. Les exemples ne contiennent pas la logique de votre application. Relisez et adaptez le nom de package, les tests, la signature, Gradle et la configuration Play avant de les utiliser."
+        },
+        {
+          "kind": "links",
+          "label": "API et authentification",
+          "items": [
+            {
+              "text": "Edits de l’Android Publisher API",
+              "href": "https://developers.google.com/android-publisher/edits"
+            },
+            {
+              "text": "Authentification Google pour GitHub Actions",
+              "href": "https://github.com/google-github-actions/auth"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monetization",
+      "title": "6. Configurer AdMob, Billing et les testeurs de licence",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Cette étape concerne les apps avec bannières et achats intégrés, comme Segnapunti."
+        },
+        {
+          "kind": "figure",
+          "image": "monetization.webp",
+          "alt": "Chemins AdMob vers Applications, blocs d’annonces et Confidentialité et messages, plus produits et clé RSA publique dans la Play Console",
+          "caption": "Utilisez le même identifiant d’application. Google Play fournit les prix localisés."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Enregistrez l’app dans AdMob → Applications et créez un bloc d’annonces bannière. Indiquez l’ID d’application et l’ID du bloc d’annonces dans la configuration de publication. Utilisez les ID de test officiels pendant le développement et le diagnostic des annonces.",
+            "Configurez les messages de consentement applicables dans AdMob Confidentialité et messages. L’app utilise UMP pour vérifier si des annonces peuvent être demandées avant d’initialiser le SDK. Next-Gen a besoin de l’ID d’application lors de l’initialisation et dans le manifeste pour UMP.",
+            "Ouvrez Play Console → Monétiser → Produits. Créez et activez le produit ponctuel non consommable remove_ads_forever. Pour l’option mensuelle, créez remove_ads_monthly avec un forfait de base mensuel à renouvellement automatique nommé monthly. Définissez les prix et la disponibilité. Adaptez le code de l’app si vos noms de produits diffèrent.",
+            "Trouvez la clé de licence RSA publique dans la configuration de la monétisation Play. Segnapunti vérifie localement les signatures et l’état des achats, confirme les achats vérifiés et contrôle les deux types de produits à l’ouverture de l’app. Google recommande une vérification côté serveur et la gestion des révocations pour mieux prévenir la fraude."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pour les achats simulés, configurez aussi Gérer le compte → Test des licences, sélectionnez et enregistrez la liste d’e-mails voulue, inscrivez-vous au canal interne et installez l’app avec le même compte. Les testeurs du canal interne et les testeurs de licence ont des rôles différents."
+        },
+        {
+          "kind": "figure",
+          "image": "license-testing.webp",
+          "alt": "Navigation vers Test des licences, Testeurs des tests internes et gestion des commandes des apps Play",
+          "caption": "Sélectionnez la liste et enregistrez. Illustration sans données de compte."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Choisissez dans le paiement Google Play un moyen de paiement de test à approbation automatique et vérifiez avant de confirmer que la boîte de dialogue identifie la transaction comme un test. Les testeurs ordinaires peuvent effectuer de vrais achats. Après un achat réussi, la bannière doit disparaître. Pour répéter un achat non consommable, retrouvez la commande de test dans Gérer le compte → Gestion des commandes des apps Play, remboursez-la et révoquez-la, puis rouvrez l’app. Un abonnement doit aussi être révoqué pour que l’accès prenne fin immédiatement."
+        },
+        {
+          "kind": "links",
+          "label": "Consoles et documentation",
+          "items": [
+            {
+              "text": "AdMob",
+              "href": "https://admob.google.com/"
+            },
+            {
+              "text": "Next-Gen SDK",
+              "href": "https://developers.google.com/admob/android/next-gen/quick-start"
+            },
+            {
+              "text": "UMP et confidentialité",
+              "href": "https://developers.google.com/admob/android/next-gen/privacy"
+            },
+            {
+              "text": "Configurer Play Billing",
+              "href": "https://developer.android.com/google/play/billing/getting-ready"
+            },
+            {
+              "text": "Achats de test",
+              "href": "https://developer.android.com/google/play/billing/test"
+            },
+            {
+              "text": "Rembourser et révoquer des achats",
+              "href": "https://support.google.com/googleplay/android-developer/answer/2741495"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-release",
+      "title": "7. Créer un tag, publier en test interne et vérifier",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Après avoir fusionné les modifications dans main, mettez à jour la branche locale et vérifiez le commit à publier. Dans cet exemple, le suffixe alpha dirige les publications vers le canal interne."
+        },
+        {
+          "kind": "code",
+          "label": "Premier tag et suivi du workflow",
+          "code": "git checkout main\ngit pull --ff-only\ngit tag -a v1.5.0-alpha.1 -m \"1.5.0 internal test\"\ngit push origin v1.5.0-alpha.1\n\n# To check the tag workflow:\ngh run list --workflow android-release.yml --branch v1.5.0-alpha.1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ouvrez GitHub → Actions → Android CI and Play release et sélectionnez l’exécution de v1.5.0-alpha.1. Vérifiez les deux jobs et le résumé de publication, qui indique le canal et le versionCode. Ouvrez ensuite Play Console → Tests internes pour confirmer le nouveau bundle."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pour une correction, faites un nouveau commit sur main et créez un nouveau tag. Ne déplacez pas et ne réutilisez pas un tag déjà publié. Dans le cas réel, le deuxième tag alpha a publié le versionCode 11."
+        },
+        {
+          "kind": "code",
+          "label": "Exemple de tag suivant après la mise à jour de main",
+          "code": "git tag -a v1.5.0-alpha.2 -m \"Fix for internal testing\"\ngit push origin v1.5.0-alpha.2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Google Play peut mettre quelques minutes, parfois quelques heures, à distribuer la mise à jour. Ouvrez le même lien d’inscription aux tests internes avec un compte inscrit. La version visible 1.5.0 n’identifie pas le build de façon unique. Vérifiez le versionCode pour distinguer les publications."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pour les tests fermés ou ouverts, utilisez les suffixes beta ou rc après avoir vérifié les canaux, testeurs, pays et exigences de votre compte. Un tag de production stable lance les tests au push. Une vraie publication en production nécessite une exécution manuelle sur le tag stable, une confirmation explicite et une identité de production distincte. Le modèle utilise le statut completed, soit un déploiement à 100 %."
+        },
+        {
+          "kind": "code",
+          "label": "Uniquement pour une publication publique voulue",
+          "code": "# Optional: only for an intentional production release.\ngit tag -a v1.5.0 -m \"1.5.0\"\ngit push origin v1.5.0\n# Wait for the tests, then explicitly confirm:\ngh workflow run android-release.yml --ref v1.5.0 -f confirm_production=true"
+        },
+        {
+          "kind": "links",
+          "label": "Références",
+          "items": [
+            {
+              "text": "Canaux de test",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9845334"
+            },
+            {
+              "text": "Examiner et publier des mises à jour",
+              "href": "https://support.google.com/googleplay/android-developer/answer/9859654"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "problems",
+      "title": "8. Problèmes rencontrés et comment nous les avons résolus",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Certaines premières itérations étaient incompatibles avec les outils et appareils utilisés en décembre 2026. Segnapunti a nécessité plusieurs corrections avant que le workflow devienne fiable. Voici des leçons pratiques tirées du dépôt et de l’analyse sur l’appareil réel."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Problème",
+            "Correction appliquée"
+          ],
+          "rows": [
+            [
+              "Installation du SDK sur le runner",
+              "Ne pas supposer que sdkmanager et une plateforme précise sont déjà présents. Ajout de android-actions/setup-android avec SDK 36 et build tools 35.0.0."
+            ],
+            [
+              "Espace disque de l’émulateur",
+              "userdata virtuel réduit à 2 Go et espace libéré en supprimant des bibliothèques inutilisées sur le runner éphémère hébergé par GitHub. Évitez ces suppressions sur vos machines personnelles."
+            ],
+            [
+              "API Android plus anciennes",
+              "Le code de la caméra utilisait WindowInsets.CONSUMED sur les API 24–29. Ajout d’un contrôle de version Android et d’une consommation compatible des insets, avec un contrôle séparé de l’encoche à partir de l’API 28."
+            ],
+            [
+              "Tests sur émulateur dépendants de la langue",
+              "Les assertions sur des textes italiens s’exécutaient dans une autre langue. Le test de fumée définit désormais it-IT temporairement et rétablit ensuite la langue précédente."
+            ],
+            [
+              "Traductions manquantes après installation depuis Play",
+              "Le sélecteur de langue hors ligne a besoin de toutes les ressources. Découpage de l’AAB par langue désactivé pour cette app. Ce choix peut augmenter la taille du téléchargement."
+            ],
+            [
+              "Commandes shell et requêtes Edits invalides",
+              "Expressions Bash [[ ... ]] corrigées, signature séparée du build Gradle et corps JSON vides supprimés sur :validate et :commit. Des tests simulés du client couvrent la séquence de l’API."
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Le problème le plus visible était l’absence de bannières. Legacy Mobile Ads SDK 25.5.0 renvoyait « Unable to obtain a JavascriptEngine » sur Android 16 malgré une WebView à jour et un redémarrage du téléphone. Logcat montrait que l’initialisation échouait dans les services Google Play. D’autres développeurs ont signalé le même symptôme sur le forum du SDK. Legacy 25.6.0 était également disponible à la date du guide. Notre comparaison contrôlée porte sur Legacy 25.5.0 et Next-Gen 1.7.0 sur le téléphone de test. Consultez les notes de version actuelles avant de choisir une version du SDK."
+        },
+        {
+          "kind": "figure",
+          "image": "diagnostics.webp",
+          "alt": "Diagnostic ADB : version 10, SDK Legacy en échec, Next-Gen 1.7.0 chargé, version 11 en test interne",
+          "caption": "Une comparaison contrôlée sur le même téléphone, uniquement avec des annonces de test officielles."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Le test décisif a consisté à compiler deux petites apps isolées sur le même téléphone avec les blocs de bannière de test officiels de Google. Legacy a reproduit l’erreur. GMA Next-Gen 1.7.0 a affiché une bannière. Google décrit Next-Gen comme moins dépendant de la communication interprocessus. Nous avons vérifié le remplacement dans une copie locale complète de Segnapunti avant de l’intégrer à main."
+        },
+        {
+          "kind": "code",
+          "label": "Migration du SDK vérifiée dans le cas réel",
+          "code": "// app/build.gradle (GMA Next-Gen)\nimplementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'\n// AndroidManifest.xml: keep the AdMob application ID for UMP.\n// Initialize MobileAds on a background thread after checking consent;\n// use BannerAdRequest + AdLoadCallback<BannerAd> to load the banner.\n// Official adaptive test banner: ca-app-pub-3940256099942544/9214589741"
+        },
+        {
+          "kind": "paragraph",
+          "text": "La migration a déplacé l’initialisation sur un thread d’arrière-plan, mis à jour les API de bannière et renvoyé les callbacks d’interface sur le thread principal. Les contrôles de consentement UMP et des droits Billing sont restés dans l’app. Le build local et Android Lint ont réussi, puis GitHub Actions a passé les tests de fumée sur émulateur et envoyé la version v1.5.0-alpha.2 en test interne."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Après l’envoi, le téléphone indiquait toujours le versionCode 10 et l’ancien SDK. Le versionName restait 1.5.0. Une fois la mise à jour vers le versionCode 11 propagée, la bannière est apparue et un achat simulé l’a correctement masquée. La leçon : vérifiez le build installé avant d’accuser une correction proposée."
+        },
+        {
+          "kind": "code",
+          "label": "Contrôles ADB sous Linux / WSL (remplacez le package)",
+          "code": "adb devices -l\nadb shell dumpsys package com.example.app | grep -E 'versionCode=|versionName=|installerPackageName='\nadb logcat -d -s SegnapuntiAds SegnapuntiBilling Ads"
+        },
+        {
+          "kind": "code",
+          "label": "Filtre versionCode dans PowerShell",
+          "code": "adb shell dumpsys package com.example.app | Select-String 'versionCode=|versionName=|installerPackageName='"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Les logs d’origine contenaient aussi des identifiants d’appareil et des détails de services. Dans les signalements publics, partagez uniquement l’erreur pertinente, la version d’Android, le SDK et le résultat de test reproductible. Supprimez les identifiants d’appareil, jetons, e-mails et données de compte."
+        },
+        {
+          "kind": "links",
+          "label": "Sources et lectures complémentaires",
+          "items": [
+            {
+              "text": "Diagnostic des erreurs AdMob",
+              "href": "https://developers.google.com/admob/android/ad-load-errors"
+            },
+            {
+              "text": "Forum international du Google Mobile Ads SDK",
+              "href": "https://groups.google.com/g/google-admob-ads-sdk/c/_ToTcxuO6FQ"
+            },
+            {
+              "text": "Avantages de Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/migration/benefits"
+            },
+            {
+              "text": "Guide de migration vers Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/migration"
+            },
+            {
+              "text": "Notes de version de Legacy AdMob",
+              "href": "https://developers.google.com/admob/android/rel-notes"
+            },
+            {
+              "text": "Bannière de test Next-Gen",
+              "href": "https://developers.google.com/admob/android/next-gen/banner"
+            },
+            {
+              "text": "Configurer le découpage par langue",
+              "href": "https://developer.android.com/guide/app-bundle/configure-base"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local",
+      "title": "9. Exécuter les contrôles en local",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "text": "Le moyen le plus simple de reproduire le build et les contrôles lint est Gradle avec l’Android SDK et Java. Un runner GitHub Ubuntu auto-hébergé exécute le vrai workflow GitHub tout en conservant OIDC sur votre matériel. À la date du guide, l’exécution auto-hébergée ne consomme pas votre quota de calcul inclus pour les runners hébergés par GitHub. Vos propres coûts d’infrastructure et les quotas d’artefacts ou de cache s’appliquent toujours."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Docker et act peuvent simuler certaines Actions. act ne dispose pas de l’URL OIDC de GitHub, donc la publication WIF de ce workflow ne peut pas être reproduite sans modifications. L’émulateur Linux a besoin d’accéder à KVM, tandis que l’Android Emulator natif sous Windows peut utiliser WHPX. Avec Docker Desktop et WSL2, vérifiez /dev/kvm dans le backend réel, pas seulement sur l’hôte."
+        },
+        {
+          "kind": "code",
+          "label": "Vérification de KVM (hôte Linux)",
+          "code": "ls -l /dev/kvm\n# Only after an administrator checks the CPU and module:\n# sudo modprobe kvm-amd  # AMD CPU\n# sudo modprobe kvm-intel  # Intel CPU\n# In an already configured Linux container:\ndocker run --rm --device=/dev/kvm ubuntu:24.04 ls -l /dev/kvm"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sur notre PC de test, les modules KVM existaient mais le périphérique manquait jusqu’au chargement temporaire du module AMD. KVM_CREATE_VM depuis un conteneur Docker a réussi. Démarrer un vrai émulateur est une étape de vérification distincte. Ne copiez pas les commandes de nettoyage du runner GitHub jetable sur votre propre machine."
+        },
+        {
+          "kind": "links",
+          "label": "Références",
+          "items": [
+            {
+              "text": "Runners GitHub auto-hébergés",
+              "href": "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners"
+            },
+            {
+              "text": "Limites de act",
+              "href": "https://nektosact.com/not_supported.html"
+            },
+            {
+              "text": "Accélération de l’Android Emulator",
+              "href": "https://developer.android.com/studio/run/emulator-acceleration"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
