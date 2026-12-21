@@ -286,7 +286,7 @@ for (const [language,url] of [...Object.entries(pathsFor(routes.RECIPES)), ['EN'
     writePage({url,lang:language.toLowerCase(),alternates:pathsFor(routes.RECIPES),title:tr('Recipes') + ' | MancioTech',
         description:tr('Browse step-by-step recipes in multiple languages.'),content:heading(tr('Recipes')) + list(recipeLinks[language])});
 }
-fs.writeFileSync(path.join(build, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found | MancioTech</title><meta name="robots" content="noindex"><h1>Page not found</h1><p>' + link('/', 'Back to MancioTech') + '</p></html>');
+fs.writeFileSync(path.join(build, '404.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found | MancioTech</title><meta name="robots" content="noindex"></head><body><h1>Page not found</h1><p>' + link('/', 'Back to MancioTech') + '</p></body></html>');
 const stocks = path.join(build, 'stocks.html');
 if (fs.existsSync(stocks)) {
     const originalReport = fs.readFileSync(stocks, 'utf8');
@@ -340,6 +340,21 @@ if (fs.existsSync(privacyFile)) {
         fs.writeFileSync(file,page);
         sitemap.push(absolute(url));
     }
+}
+
+// Google AdSense: every published HTML page must load the AdSense script in its <head>.
+const ADSENSE_CLIENT = 'ca-pub-7048608813690981';
+const adsenseScript = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='
+    + ADSENSE_CLIENT + '" crossorigin="anonymous"></script>';
+const htmlFiles = dir => fs.readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
+    const file = path.join(dir, entry.name);
+    return entry.isDirectory() ? htmlFiles(file) : entry.name.endsWith('.html') ? [file] : [];
+});
+for (const file of htmlFiles(build)) {
+    const page = fs.readFileSync(file, 'utf8');
+    if (page.includes('adsbygoogle.js?client=' + ADSENSE_CLIENT)) continue;
+    if (!page.includes('</head>')) throw Error('Cannot add AdSense, missing </head>: ' + file);
+    fs.writeFileSync(file, page.replace('</head>', () => adsenseScript + '</head>'));
 }
 
 // Fail before Firebase deployment if any published URL loses essential metadata.
