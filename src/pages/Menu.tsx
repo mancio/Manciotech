@@ -149,7 +149,7 @@ function Menu() {
                 </article>
             </HomeCategory>
 
-            <HomeCategory id="guides" title={guides.label} image={GUIDE_ASSETS + "guides-cover.webp"}>
+            <HomeCategory id="guides" title={guides.label} image="/home-guides.webp">
                 <ul className="guide-preview-list">
                     <li>
                         <Link className="tile guide-preview-card" to={sitePath(ANDROID_PIPELINE_GUIDE)}>

@@ -57,7 +57,7 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
         expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeVisible();
     }
     expect(Array.from(container.querySelectorAll('.home-category-button img'), image => image.getAttribute('src')))
-        .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp', '/guides/android-pipeline/guides-cover.webp']);
+        .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp', '/home-guides.webp']);
     expect(screen.getByRole('button', {name: 'Italiano'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'English'})).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', {name: 'Polski'})).toBeInTheDocument();

@@ -115,7 +115,7 @@ function writeHome(language, url) {
             + homeCategory(t.androidApp, '/home-android-app.webp',
                 subheading('Odpady w planie') + paragraph(t.harmono) + paragraph(t.androidComingSoon)
                 + subheading('Segnapunti') + paragraph(t.segnapuntiDescription) + paragraph(t.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS[language], t.segnapuntiInvite))
-            + homeCategory(guideNav[language].label, GUIDE_ASSETS + 'guides-cover.webp',
+            + homeCategory(guideNav[language].label, '/home-guides.webp',
                 link(local(routes.ANDROID_PIPELINE_GUIDE), androidGuide[language].title)
                 + paragraph(androidGuide[language].description))
             + subheading(t.servicesTitle) + paragraph(t.servicesIntro)
@@ -157,7 +157,7 @@ for (const [language, url] of [...Object.entries(pathsFor(routes.GUIDES)), ['EN'
     const articleUrl = localizedPath(routes.ANDROID_PIPELINE_GUIDE, language);
     writePage({url, lang: language.toLowerCase(), alternates: guideAlternates(routes.GUIDES),
         title: nav.label + ' | MancioTech', description: nav.intro,
-        image: GUIDE_ASSETS + 'guides-cover.webp',
+        image: '/home-guides.webp',
         content: '<div class="guides-page">' + heading(nav.label) + paragraph(nav.intro)
             + '<article class="guide-index-card">'
             + '<img src="' + GUIDE_ASSETS + 'guides-cover.webp" alt="" width="600" height="400">'
