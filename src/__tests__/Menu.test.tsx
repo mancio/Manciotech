@@ -19,10 +19,12 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
     const browserTools = within(screen.getByRole('region', {name: 'Browser tools'}));
     const desktop = within(screen.getByRole('region', {name: 'PC app'}));
     const android = within(screen.getByRole('region', {name: 'Android app'}));
+    const guides = within(screen.getByRole('region', {name: 'Guides'}));
     const categories = [
         browserTools.getByRole('button', {name: 'Browser tools'}),
         desktop.getByRole('button', {name: 'PC app'}),
         android.getByRole('button', {name: 'Android app'}),
+        guides.getByRole('button', {name: 'Guides'}),
     ];
     for (const button of categories) {
         expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -42,6 +44,8 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
     expect(android.getByText('Odpady w planie')).not.toBeVisible();
     fireEvent.click(categories[1]);
     fireEvent.click(categories[2]);
+    fireEvent.click(categories[3]);
+    expect(guides.getByRole('link', {name: /Publish an Android app/})).toHaveAttribute('href', '/en/guides/android-play-pipeline');
     expect(desktop.getByText('MancioPIIRemover')).toBeVisible();
     expect(android.getByText('Odpady w planie')).toBeVisible();
     for (const button of categories) {
@@ -51,7 +55,7 @@ test('homepage category buttons reveal and hide the tools and apps', () => {
         expect(document.getElementById(button.getAttribute('aria-controls')!)).not.toBeVisible();
     }
     expect(Array.from(container.querySelectorAll('.home-category-button img'), image => image.getAttribute('src')))
-        .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp']);
+        .toEqual(['/home-browser-tools.webp', '/home-pc-app.webp', '/home-android-app.webp', '/guides/android-pipeline/guides-cover.webp']);
     expect(screen.getByRole('button', {name: 'Italiano'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'English'})).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', {name: 'Polski'})).toBeInTheDocument();

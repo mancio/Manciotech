@@ -3,7 +3,7 @@ import CookiePolicy from "./pages/CookiePolicy";
 import './App.css';
 import { Routes, Route, BrowserRouter } from "react-router-dom"
 import {
-    DICE,
+    DICE, GUIDES, ANDROID_PIPELINE_GUIDE,
     FART, HOW_OLD,
     KITCHEN_TOOLS,
     MENU,
@@ -24,6 +24,7 @@ import {SITE_LANGUAGES} from "./i18n/locales";
 import {localizedPath} from "./logic/localizedPaths";
 const Menu = lazy(() => import('./pages/Menu'));
 const Services = lazy(() => import('./pages/Services'));
+const Guides = lazy(() => import('./pages/Guides'));
 const SegnapuntiInvite = lazy(() => import('./pages/SegnapuntiInvite'));
 const Recipes = lazy(() => import('./pages/Recipes'));
 const RecipesGen = lazy(() => import('./pages/RecipesGen'));
@@ -36,7 +37,7 @@ const HowOld = lazy(() => import('./pages/HowOld'));
 
 
 const routes = [
-    [MENU, Menu], [RECIPES, Recipes], [RECIPES + '/:recipeName', RecipesGen],
+    [MENU, Menu], [GUIDES, Guides], [ANDROID_PIPELINE_GUIDE, Guides], [RECIPES, Recipes], [RECIPES + '/:recipeName', RecipesGen],
     ['/cookies', CookiePolicy], [SCORE_COUNTER, ScoreCounter], [KITCHEN_TOOLS, KitchenTools],
     [DICE, Dice], [FART, Fart], [TEMP, Temperature], [HOW_OLD, HowOld],
 ] as const;

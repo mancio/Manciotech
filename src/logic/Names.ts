@@ -6,6 +6,8 @@ export {SERVICES};
 export const MENU = '/';
 export const SERVICE_PATHS = Object.fromEntries(SITE_LANGUAGES.map(language => [language, localizedPath(SERVICES, language)])) as Record<Language, string>;
 export const SEGNAPUNTI_TEST_PATHS = Object.fromEntries(SITE_LANGUAGES.map(language => [language, localizedPath(INVITE, language)])) as Record<Language, string>;
+export const GUIDES = '/guides';
+export const ANDROID_PIPELINE_GUIDE = GUIDES + '/android-play-pipeline';
 export const RECIPES = '/recipes';
 export const SCORE_COUNTER = '/score';
 export const KITCHEN_TOOLS = '/kitchenTools';
