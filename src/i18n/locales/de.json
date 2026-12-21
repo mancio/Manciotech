@@ -183,6 +183,7 @@
       "Wählen Sie aus 86 verfügbaren App-Sprachen."
     ],
     "invitation": "Die Teilnahme ist kostenlos und freiwillig. Probieren Sie die App während Ihrer Spiele aus und erzählen Sie mir, wie sie für Sie funktioniert. Ich werde Sie unter der von Ihnen angegebenen Adresse mit Anweisungen und dem Link zum geschlossenen Google Play-Test kontaktieren, sobald dieser verfügbar ist.",
+    "testNotice": "Diese Seite ist der öffentliche Test von Segnapunti. Die gesammelten E-Mail-Adressen dienen ausschließlich dazu, Ihnen Zugang zum Test zu geben: Ich gebe sie nicht an Dritte weiter und nutze sie nicht für kommerzielle Zwecke.",
     "formTitle": "Tester werden",
     "formLabel": "Die E-Mail-Adresse Ihres Google-Kontos und eine optionale Nachricht",
     "placeholder": "name@gmail.com\nIch würde gerne Segnapunti ausprobieren…",

@@ -26,6 +26,7 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     expect(screen.getByRole('button', {name:'Italiano'})).toHaveAttribute('aria-pressed','true');
     expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/it');
     expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
+    expect(screen.getByRole('note')).toHaveTextContent(/test pubblico.*non li cedo a terzi/);
     expect(screen.getByRole('img', {name:'Calcolatore dei punti della Briscola'})).toHaveAttribute('src','/segnapunti/briscola.jpg');
     expect(screen.getByRole('img', {name:'Riconoscimento del Tre di denari con la fotocamera'})).toHaveAttribute('src','/segnapunti/scan-photo.jpg');
     fireEvent.click(screen.getByRole('button', {name:'Polski'}));
@@ -82,4 +83,10 @@ test.each(SITE_LANGUAGES)('direct invitation path selects %s and keeps localized
     expect(screen.getByRole('link', {name:copy.back})).toHaveAttribute('href',prefix);
     expect(screen.getByRole('link', {name:copy.privacyLink})).toHaveAttribute('href',prefix+'/cookies');
     expect(document.documentElement.lang).toBe(language.toLowerCase());
+});
+
+test('every language explains the public test and how emails are used', () => {
+    for (const language of SITE_LANGUAGES) {
+        expect(segnapuntiInviteTranslations[language].testNotice.length).toBeGreaterThan(60);
+    }
 });

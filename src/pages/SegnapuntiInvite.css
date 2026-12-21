@@ -26,6 +26,7 @@
 .segnapunti-invite-contact textarea { box-sizing: border-box; width: 100%; min-height: 150px; padding: 14px; resize: vertical; font: inherit; color: var(--cream); background: #0e251d; border: 1px solid #ad945e; border-radius: 12px; }
 .segnapunti-invite-contact textarea::placeholder { color: #b6c6b8; }
 .segnapunti-invite-privacy { font-size: .86rem; margin: 0; }
+.segnapunti-invite-notice { border-left: 4px solid var(--gold); border-radius: 8px; background: rgba(0, 0, 0, .22); padding: 12px 14px; font-size: .95rem; }
 .segnapunti-invite-privacy a { color: var(--gold); text-decoration: underline; }
 .segnapunti-invite-submit, .segnapunti-invite-return { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 20px; border: 1px solid var(--gold); border-radius: 12px; background: var(--gold); color: #102a22; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .segnapunti-invite-submit:hover, .segnapunti-invite-return:hover { background: #ffe2a5; color: #102a22; }

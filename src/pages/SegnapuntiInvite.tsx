@@ -50,6 +50,7 @@ export default function SegnapuntiInvite() {
                     <p>{t.intro}</p>
                     <ul>{t.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
                     <p>{t.invitation}</p>
+                    <p className="segnapunti-invite-notice" role="note">{t.testNotice}</p>
                 </section>
                 <section className="segnapunti-invite-contact" aria-labelledby="segnapunti-form-title">
                     <h2 id="segnapunti-form-title">{t.formTitle}</h2>
