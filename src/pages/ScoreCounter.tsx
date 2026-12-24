@@ -3,16 +3,16 @@ import {useState} from "react";
 import '../App.css';
 import './ScoreCounter.css';
 
-import Asso from '../pictures/cards/asso_di_coppe.svg';
-import Tre from '../pictures/cards/tre_spade.svg';
-import Re from '../pictures/cards/re_denari.jpg';
-import Cavallo from '../pictures/cards/cavallo_denari.png';
-import Fante from '../pictures/cards/fante_bastoni.jpg';
-import Sette from '../pictures/cards/sette_denari.svg';
-import Sei from '../pictures/cards/sei_coppe.jpg';
-import Cinque from '../pictures/cards/cinque_bastoni.jpg';
-import Quattro from '../pictures/cards/quattro_bastoni.jpg';
-import Due from '../pictures/cards/due_denari.jpg';
+import Asso from '../pictures/cards/asso.svg';
+import Tre from '../pictures/cards/tre.svg';
+import Re from '../pictures/cards/re.svg';
+import Cavallo from '../pictures/cards/cavallo.svg';
+import Fante from '../pictures/cards/fante.svg';
+import Sette from '../pictures/cards/sette.svg';
+import Sei from '../pictures/cards/sei.svg';
+import Cinque from '../pictures/cards/cinque.svg';
+import Quattro from '../pictures/cards/quattro.svg';
+import Due from '../pictures/cards/due.svg';
 import {useSiteNavigate} from "../i18n/SiteLanguage"
 import {useT} from "../i18n/useT";
 import ScorePanel from "../components/ScorePanel";
