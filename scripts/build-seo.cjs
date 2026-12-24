@@ -218,7 +218,7 @@ for (const [language, url] of [...Object.entries(routes.SEGNAPUNTI_TEST_PATHS), 
             + (segnapuntiScreenshots.length ? subheading(copy.galleryTitle) : '')
             + '<p>' + escapeHtml(copy.directEmail) + ' ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '.</p>'
             + segnapuntiScreenshots.map((shot, i) =>
-                '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="600" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')
+                '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="480" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')
             + link(localizedPath('/',language), copy.back)
             + list(Object.keys(routes.SEGNAPUNTI_TEST_PATHS).map(code => link(routes.SEGNAPUNTI_TEST_PATHS[code], segnapuntiInviteTranslations[code].title))),
     });
