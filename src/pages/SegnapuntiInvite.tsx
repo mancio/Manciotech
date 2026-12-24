@@ -77,7 +77,7 @@ export default function SegnapuntiInvite() {
                 <h2>{t.galleryTitle}</h2>
                 <div className="segnapunti-invite-shots">
                     {segnapuntiScreenshots.map((shot, index) => <figure key={shot}>
-                        <img src={"/segnapunti/" + shot + ".jpg"} alt={t.screenshots[index]} width="540" height="1200" loading="lazy"/>
+                        <img src={"/segnapunti/" + shot + ".jpg"} alt={t.screenshots[index]} width="720" height="1280" loading="lazy"/>
                         <figcaption>{t.screenshots[index]}</figcaption>
                     </figure>)}
                 </div>
