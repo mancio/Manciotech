@@ -211,11 +211,11 @@ for (const [language, url] of [...Object.entries(routes.SEGNAPUNTI_TEST_PATHS), 
     writePage({
         url, lang: language.toLowerCase(), alternates: {...routes.SEGNAPUNTI_TEST_PATHS, 'x-default': routes.SEGNAPUNTI_TEST_PATHS.EN},
         title: copy.title + ' | MancioTech', description: copy.intro,
-        image: '/segnapunti/calculator.jpg',
+        image: '/segnapunti/social.png',
         content: heading(copy.title) + paragraph(copy.intro)
             + list(copy.features.map(escapeHtml)) + paragraph(copy.invitation)
             + subheading(copy.formTitle) + paragraph(copy.formLabel)
-            + subheading(copy.galleryTitle)
+            + (segnapuntiScreenshots.length ? subheading(copy.galleryTitle) : '')
             + '<p>' + escapeHtml(copy.directEmail) + ' ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '.</p>'
             + segnapuntiScreenshots.map((shot, i) =>
                 '<figure><img src="/segnapunti/' + shot + '.jpg" width="270" height="600" alt="' + escapeHtml(copy.screenshots[i]) + '"><figcaption>' + escapeHtml(copy.screenshots[i]) + '</figcaption></figure>').join('')

@@ -73,7 +73,7 @@ export default function SegnapuntiInvite() {
                     </form>
                 </section>
             </div>
-            <section className="segnapunti-invite-gallery">
+            {segnapuntiScreenshots.length > 0 && <section className="segnapunti-invite-gallery">
                 <h2>{t.galleryTitle}</h2>
                 <div className="segnapunti-invite-shots">
                     {segnapuntiScreenshots.map((shot, index) => <figure key={shot}>
@@ -81,7 +81,7 @@ export default function SegnapuntiInvite() {
                         <figcaption>{t.screenshots[index]}</figcaption>
                     </figure>)}
                 </div>
-            </section>
+            </section>}
             <Link className="segnapunti-invite-return" to={sitePath("/")} onClick={() => setLanguage(language)}>{t.back} <span aria-hidden="true">→</span></Link>
         </main>
     );

@@ -1,5 +1,7 @@
 import {additionalLocales} from "./locales";
-export const segnapuntiScreenshots = ["calculator", "briscola", "scanner", "scoreboard"] as const;
+// Empty while the screenshots with the redrawn cards are prepared: the gallery is hidden.
+// Names are files in public/segnapunti; captions follow the same order in "screenshots".
+export const segnapuntiScreenshots: readonly string[] = [];
 
 const original = {
     IT: {
