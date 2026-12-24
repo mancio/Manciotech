@@ -67,6 +67,7 @@
 .kitchen-recipe .betterBt { color: #fff; background: var(--k-green); border-radius: 9px; font: 700 .95rem 'DM Sans',sans-serif; padding: 12px 18px; margin: 8px; }
 .kitchen-recipe .betterBt:hover, .kitchen-recipe .betterBt:focus-visible { background: #394e31; transform: translateY(-2px); }
 .kitchen-recipe .language-line { gap: 4px; }
+.kitchen-recipe .recipe-language-link { display: inline-block; text-decoration: none; }
 .kitchen-recipe .language-line h3 { width: 100%; text-align: center; }
 @media (max-width: 850px) { .kitchen-recipe-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) {

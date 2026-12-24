@@ -54,6 +54,15 @@ describe('Recipe detail page', () => {
         expect(screen.getByText(/Far bollire la pasta/)).toBeInTheDocument();
     });
 
+    test('exposes discoverable links to every recipe translation', () => {
+        renderRecipeAt('spaghettiallacarbonara');
+        for (const language of ['IT', 'EN', 'PL', 'DE', 'FR', 'ES', 'PT', 'SL']) {
+            const link = screen.getByRole('link', {name: language});
+            expect(link).toHaveAttribute('hrefLang', language.toLowerCase());
+            expect(link.getAttribute('href')).toMatch(new RegExp('^/' + language.toLowerCase() + '/recipes/'));
+        }
+    });
+
     test('renders the new focaccia recipe', () => {
         renderRecipeAt('focacciainpadella');
 

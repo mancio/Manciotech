@@ -1,4 +1,4 @@
-import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import {languageFromPath, localizedPath} from "../logic/localizedPaths";
 import {SITE_LANGUAGES} from "../i18n/locales";
 import {useEffect, useState} from "react";
@@ -13,7 +13,6 @@ import {
     getRecipeURLByIdAndLanguage,
     numberToEmoji,
 } from "../logic/Functions";
-import type {Language} from "../data/recipes/types";
 import { useWakeLock } from "react-screen-wake-lock";
 import {MAGIC_SEPARATOR, RECIPES} from "../logic/Names";
 import IngredientMultiplier from "../components/IngredientMultiplier";
@@ -107,11 +106,6 @@ function RecipesGen() {
         localStorage.setItem(CHECKED_INGREDIENTS_KEY, JSON.stringify(updatedCheckedIngredients));
     };
 
-    function goToRecipe(ln: Language) {
-        setLanguage(ln);
-        navigate(getRecipeURLByIdAndLanguage(recipe.id, ln));
-    }
-
     const heroPhoto = getPictures(recipe, language).find(picture => picture.index === 0);
     const photoLabels = {credit: tr("Photo"), illustrative: tr("Illustrative photo")};
     const separator = <span className="magic-separator">{MAGIC_SEPARATOR}</span>;
@@ -195,7 +189,10 @@ function RecipesGen() {
             <div className='language-line'>
                 <h3>{tr("Languages")}:</h3>
                 {languageList.map((lang) => (
-                    <BetterButton key={lang} text={lang} click={() => goToRecipe(lang)} />
+                    <div key={lang}>
+                        <Link className="betterBt recipe-language-link" to={getRecipeURLByIdAndLanguage(recipe.id, lang)}
+                              hrefLang={lang.toLowerCase()} onClick={() => setLanguage(lang)}>{lang}</Link>
+                    </div>
                 ))}
             </div>
             <BetterButton text={tr("Back")} click={() => navigate(localizedPath(RECIPES, pathLanguage ?? siteLanguage))} />

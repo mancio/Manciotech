@@ -24,6 +24,7 @@ const build = path.resolve(__dirname, '../build');
 const index = path.join(build, 'index.html');
 const template = fs.readFileSync(index, 'utf8');
 const sitemap = [];
+const sitemapAlternates = new Map();
 const {privacyTranslations} = require('../src/i18n/privacyTranslations.ts');
 const {translate} = require('../src/i18n/uiTranslations.ts');
 const {localizedPath} = require('../src/logic/localizedPaths.ts');
@@ -52,8 +53,16 @@ function alternateLinks(paths) {
     ).join('');
 }
 
-function writePage({url, title, description, content, lang = 'en', alternates = {}, schema, image = '/logo512.png', indexable = true}) {
+// Old URLs remain live for bookmarks and shared links, but only the preferred
+// URL per language is submitted to Google. Translations are not duplicates.
+function addToSitemap(url, alternates = {}) {
     const canonical = absolute(url);
+    sitemap.push(canonical);
+    sitemapAlternates.set(canonical, alternates);
+}
+
+function writePage({url, title, description, content, lang = 'en', alternates = {}, schema, image = '/logo512.png', indexable = true}) {
+    const canonical = absolute(alternates[lang.toUpperCase()] || url);
     const metadata = [
         '<title>' + escapeHtml(title) + '</title>',
         '<meta name="description" content="' + escapeHtml(description) + '">',
@@ -73,7 +82,7 @@ function writePage({url, title, description, content, lang = 'en', alternates = 
     const file = url === '/' ? index : path.join(build, url.slice(1) + '.html');
     fs.mkdirSync(path.dirname(file), {recursive: true});
     fs.writeFileSync(file, html);
-    if (indexable) sitemap.push(canonical);
+    if (indexable && canonical === absolute(url)) addToSitemap(url, alternates);
 }
 
 const heading = value => '<h1>' + escapeHtml(value) + '</h1>';
@@ -101,10 +110,10 @@ function writeHome(language, url) {
     const tr = key => translate(language,key);
     const local = path => localizedPath(path,language);
     writePage({
-        url, lang: language.toLowerCase(), alternates: {...pathsFor('/'), 'x-default':'/'},
+        url, lang: language.toLowerCase(), alternates: {...pathsFor('/'), EN:'/', 'x-default':'/'},
         title: 'MancioTech | ' + tr('AI Consulting, Custom Software and Tools'),
         description: tr('Explore MancioTech’s AI consulting and custom software services, browser tools, multilingual recipes and apps for Android and PC.'),
-        schema: {'@context':'https://schema.org', '@type':'WebSite', name:'MancioTech', url:absolute(url)},
+        schema: {'@context':'https://schema.org', '@type':'WebSite', name:'MancioTech', url:absolute(language === 'EN' ? '/' : url)},
         image: '/manciotech-social-v2.jpg',
         content: '<div class="home">' + heading('MancioTech') + paragraph(t.tagline)
             + homeCategory(t.browserToolsHeading, '/home-browser-tools.webp',
@@ -150,7 +159,7 @@ function guideBlockHtml(block) {
         default: throw Error('Unknown guide block: ' + block.kind);
     }
 }
-const guideAlternates = base => ({...pathsFor(base), 'x-default': base});
+const guideAlternates = base => ({...pathsFor(base), 'x-default': localizedPath(base, 'EN')});
 for (const [language, url] of [...Object.entries(pathsFor(routes.GUIDES)), ['EN', routes.GUIDES]]) {
     const copy = androidGuide[language];
     const nav = guideNav[language];
@@ -185,7 +194,7 @@ for (const [language, url] of [...Object.entries(pathsFor(routes.ANDROID_PIPELIN
 for (const [language, url] of [...Object.entries(routes.SERVICE_PATHS), ['EN','/services']]) {
     const copy = servicesTranslations[language];
     writePage({
-        url, lang: language.toLowerCase(), alternates: {...routes.SERVICE_PATHS, 'x-default': routes.SERVICES},
+        url, lang: language.toLowerCase(), alternates: {...routes.SERVICE_PATHS, 'x-default': routes.SERVICE_PATHS.EN},
         title: translate(language,'AI Consulting and Custom Software') + ' | MancioTech',
         description: homeTranslations[language].servicesIntro,
         image: arcadeArtwork,
@@ -276,7 +285,7 @@ for (const recipe of recipes) {
             const legacy = routes.RECIPES + '/' + getRecipeSlug(recipe,language);
             if (!legacyRecipeUrls.has(legacy) && findRecipeByUrl(getRecipeSlug(recipe,language))?.language === language) {
                 legacyRecipeUrls.add(legacy);
-                writePage({url:legacy,title:recipeText.title + ' | MancioTech',description,lang:language.toLowerCase(),alternates:alternatePaths,image,content});
+                writePage({url:legacy,title:recipeText.title + ' | MancioTech',description,lang:language.toLowerCase(),alternates:alternatePaths,image,schema,content});
             }
         }
     }
@@ -305,7 +314,7 @@ if (fs.existsSync(stocks)) {
             .replace(/<title>[^<]*<\/title>/i,
                 '<title>' + escapeHtml(title) + ' | MancioTech</title>'
                 + '<meta name="description" content="' + escapeHtml(translate(language,'Browse the MancioTech stock screener report and compare stocks trading near support levels.')) + '">'
-                + '<link rel="canonical" href="' + absolute(url) + '">' + alternateLinks(stockPaths))
+                + '<link rel="canonical" href="' + absolute(stockPaths[language]) + '">' + alternateLinks(stockPaths))
             .replace('<h1>Stocks Near Support</h1>',nav + heading(title));
         if (dictionary) {
             report=report.replace('</body>', '<script>window.STOCK_REPORT_TRANSLATIONS='
@@ -315,16 +324,18 @@ if (fs.existsSync(stocks)) {
         const file=path.join(build,url.slice(1)+'.html');
         fs.mkdirSync(path.dirname(file),{recursive:true});
         fs.writeFileSync(file,report);
-        sitemap.push(absolute(url));
+        if (url === stockPaths[language]) addToSitemap(url, stockPaths);
     }
 }
 const appPrivacy = '/apps/odpady-w-planie/privacy';
 const privacyFile = path.join(build, appPrivacy.slice(1) + '.html');
 if (fs.existsSync(privacyFile)) {
-    sitemap.push(absolute(appPrivacy));
     const original = fs.readFileSync(privacyFile,'utf8');
-    const alternates = pathsFor(appPrivacy);
-    for (const [language,url] of Object.entries(alternates)) {
+    const alternates = {...pathsFor(appPrivacy), 'x-default': appPrivacy};
+    // Keep the all-languages privacy policy accessible and link its localized versions.
+    addToSitemap(appPrivacy, alternates);
+    fs.writeFileSync(privacyFile, original.replace('</head>', () => alternateLinks(alternates) + '</head>'));
+    for (const [language,url] of Object.entries(pathsFor(appPrivacy))) {
         const lang=language.toLowerCase();
         const article = original.match(new RegExp('<article id="'+lang+'" lang="'+lang+'">([\\s\\S]*?)</article>'))?.[0]
             || original.match(new RegExp('<article lang="'+lang+'" id="'+lang+'">([\\s\\S]*?)</article>'))?.[0];
@@ -339,7 +350,7 @@ if (fs.existsSync(privacyFile)) {
         const file=path.join(build,url.slice(1)+'.html');
         fs.mkdirSync(path.dirname(file),{recursive:true});
         fs.writeFileSync(file,page);
-        sitemap.push(absolute(url));
+        addToSitemap(url, alternates);
     }
 }
 
@@ -375,7 +386,23 @@ for (const url of sitemap) {
         }
     }
 }
-fs.writeFileSync(path.join(build, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + sitemap.map(url => '  <url><loc>' + escapeHtml(url) + '</loc></url>').join('\n') + '\n</urlset>\n');
+// Verify all alternate targets are submitted canonical URLs and link back
+// to the same language cluster; fail the build rather than publish conflicting signals.
+const sitemapUrls = new Set(sitemap);
+for (const [url, alternates] of sitemapAlternates) {
+    for (const [language, target] of Object.entries(alternates)) {
+        const targetUrl = absolute(target);
+        if (!sitemapUrls.has(targetUrl)) throw Error('Alternate is not canonical: ' + url + ' -> ' + targetUrl);
+        const reverse = sitemapAlternates.get(targetUrl);
+        if (!reverse || Object.entries(alternates).some(([code, value]) => absolute(reverse[code] || '/') !== absolute(value) || !reverse[code])) {
+            throw Error('Non-reciprocal alternate for ' + url + ': ' + language);
+        }
+    }
+}
+fs.writeFileSync(path.join(build, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    + sitemap.map(url => '  <url><loc>' + escapeHtml(url) + '</loc>'
+        + Object.entries(sitemapAlternates.get(url) || {}).map(([language, target]) =>
+            '<xhtml:link rel="alternate" hreflang="' + language.toLowerCase() + '" href="' + escapeHtml(absolute(target)) + '"/>').join('')
+        + '</url>').join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(build, 'robots.txt'), 'User-agent: *\nDisallow:\nSitemap: ' + absolute('/sitemap.xml') + '\n');
 console.log('Generated SEO pages and sitemap for ' + sitemap.length + ' URLs.');
