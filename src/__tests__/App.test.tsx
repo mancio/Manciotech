@@ -11,7 +11,8 @@ afterEach(() => jest.restoreAllMocks());
 
 test('renders the app shell with the cookie notice', () => {
     render(<App/>);
-    expect(screen.getByText(/This site uses only storage/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: 'Your privacy, clearly explained'})).toBeInTheDocument();
+    expect(screen.getByText(/This site uses essential storage.*Google AdSense is used to fund the site/i)).toBeInTheDocument();
 });
 
 test('keeps the same background animation when switching themes', () => {
