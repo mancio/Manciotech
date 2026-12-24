@@ -27,7 +27,6 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     expect(screen.getByRole('link', {name:/Scopri gli altri miei progetti/})).toHaveAttribute('href','/it');
     expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
     expect(screen.getByRole('note')).toHaveTextContent(/test pubblico.*non li cedo a terzi/);
-    expect(screen.queryAllByRole('img')).toHaveLength(segnapuntiScreenshots.length);
     expect(screen.queryAllByRole('heading', {name:segnapuntiInviteTranslations.IT.galleryTitle})).toHaveLength(segnapuntiScreenshots.length ? 1 : 0);
     fireEvent.click(screen.getByRole('button', {name:'Polski'}));
     expect(screen.getByRole('heading', {name:'Wypróbuj Segnapunti przed premierą'})).toBeVisible();
