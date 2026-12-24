@@ -140,16 +140,16 @@
   "privacy": {
     "title": "Sua privacidade, claramente explicada",
     "label": "Cookies e armazenamento",
-    "intro": "Este site utiliza apenas o armazenamento necessário para lembrar este aviso e oferecer suporte às ferramentas que você escolhe usar. Não utilizamos cookies analíticos ou publicitários.",
+    "intro": "Este site utiliza armazenamento essencial para este aviso e as ferramentas escolhidas. O Google AdSense financia o site; as preferências de publicidade são geridas separadamente pela mensagem de consentimento da Google.",
     "details": "Ver detalhes de armazenamento",
     "dismiss": "Entendi",
     "close": "Fechar",
     "policy": "Política de cookies e armazenamento",
-    "badge": "Sem análises · Sem publicidade",
+    "badge": "Armazenamento essencial · Google AdSense",
     "necessary": "Recursos essenciais e solicitados",
     "active": "Em uso quando necessário",
-    "explanation": "Esses itens lembram este aviso, o idioma e o tema selecionados e o estado das ferramentas que você usa. Eles não são usados ​​para criação de perfil. Nenhum serviço de rastreamento opcional está habilitado, portanto não há consentimento de rastreamento para aceitar ou retirar.",
-    "updated": "Última atualização: 25 de novembro de 2026",
+    "explanation": "Os elementos próprios indicados abaixo guardam este aviso, o idioma, o tema e o estado das ferramentas utilizadas. Não servem para criar perfis nem registar consentimento publicitário.",
+    "updated": "Última atualização: 24 de dezembro de 2026",
     "owner": "Operadora do site: Andrea Mancini (MancioTech). Dúvidas sobre armazenamento:",
     "columns": [
       "Nome/provedor",
@@ -170,7 +170,7 @@
     "manage": "Você pode reabrir essas informações a qualquer momento usando “Cookies e armazenamento” no rodapé. Exclua cookies e dados do site manciotech.net nas configurações do seu navegador para remover entradas salvas. Redefina o placar para excluir seus nomes e pontuações salvos. O bloqueio do armazenamento pode impedir que as ferramentas se lembrem das suas configurações. Fechar este aviso não dá consentimento para rastreamento.",
     "providersTitle": "Conexões com outros serviços",
     "providers": "O Firebase Hosting atende este site. O Google Fonts fornece fontes; as imagens da receita e o ícone do aplicativo são carregados de seus respectivos hosts de imagens. Esses provedores recebem informações de rede, como seu endereço IP, quando os recursos são carregados. A ferramenta de temperatura se conecta ao Google Firebase somente quando você a abre. O formulário de contato envia as informações que você envia para FormSubmit. O YouTube e outros links externos abrem apenas quando você os segue; os vídeos não são incorporados. Essas conexões são separadas do armazenamento do navegador listado acima.",
-    "future": "Se forem introduzidas análises opcionais, publicidade ou outro tipo de rastreamento, eles deverão permanecer desativados até que uma escolha separada e informada seja oferecida, com uma recusa igualmente acessível e uma forma de retirar o consentimento.",
+    "future": "O Google AdSense e os seus parceiros de publicidade e medição podem utilizar cookies ou tecnologias semelhantes, endereços IP, identificadores do dispositivo e do navegador e interações com anúncios para apresentar e medir publicidade, personalizá-la quando houver consentimento e prevenir fraudes. O período de armazenamento varia conforme o fornecedor e a finalidade. No EEE, no Reino Unido e na Suíça, a mensagem certificada da Google permite aceitar, recusar ou gerir as preferências e identifica os parceiros relevantes. Pode alterar ou retirar a sua escolha a qualquer momento através da ligação Google «Definições de privacidade e cookies» no fundo do site, quando disponível. Recusar a personalização não elimina necessariamente todos os anúncios. Fechar o nosso aviso de armazenamento não constitui consentimento publicitário.",
     "home": "De volta para casa"
   },
   "invite": {

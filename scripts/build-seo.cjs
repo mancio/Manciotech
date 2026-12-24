@@ -226,7 +226,8 @@ for (const [language,url] of [...Object.entries(pathsFor('/cookies')), ['EN','/c
     writePage({url,lang:language.toLowerCase(),alternates:pathsFor('/cookies'),title:privacy.policy + ' | MancioTech',description:privacy.intro,
         content:heading(privacy.policy) + paragraph(privacy.intro) + subheading(privacy.necessary) + paragraph(privacy.explanation)
             + subheading(privacy.manageTitle) + paragraph(privacy.manage) + subheading(privacy.providersTitle) + paragraph(privacy.providers)
-            + '<p>' + escapeHtml(privacy.owner + ' ' + siteOwnerDetails(language)) + ' · ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '</p>'});
+            + subheading('Google AdSense') + paragraph(privacy.future) + '<p>' + link('https://policies.google.com/technologies/partner-sites', 'Google AdSense') + ' · ' + link('https://policies.google.com/technologies/cookies', 'Google Cookies') + ' · ' + link('https://myadcenter.google.com/', 'Google My Ad Center') + '</p>'
+            + '<p>' + escapeHtml(privacy.owner + ' ' + siteOwnerDetails(language)) + ' · ' + link('mailto:' + CONTACT_EMAIL, CONTACT_EMAIL) + '</p>' + paragraph(privacy.updated)});
 }
 const recipeLinks = Object.fromEntries(LANGUAGES.map(language=>[language,[]]));
 const legacyRecipeUrls = new Set();

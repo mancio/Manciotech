@@ -140,16 +140,16 @@
   "privacy": {
     "title": "Votre vie privée, clairement expliquée",
     "label": "Cookies et stockage",
-    "intro": "Ce site utilise uniquement le stockage nécessaire pour mémoriser cet avis et prendre en charge les outils que vous choisissez d'utiliser. Nous n'utilisons pas de cookies analytiques ou publicitaires.",
+    "intro": "Ce site utilise un stockage essentiel pour cet avis et les outils choisis. Google AdSense finance le site ; les préférences publicitaires sont gérées séparément par le message de consentement de Google.",
     "details": "Afficher les détails du stockage",
     "dismiss": "Je l'ai compris",
     "close": "Fermer",
     "policy": "Cookie & storage policy",
-    "badge": "Aucune analyse · Aucune publicité",
+    "badge": "Stockage essentiel · Google AdSense",
     "necessary": "Fonctionnalités essentielles et demandées",
     "active": "À utiliser en cas de besoin",
-    "explanation": "Ces éléments mémorisent cet avis, la langue et le thème sélectionnés, ainsi que l'état des outils que vous utilisez. Ils ne sont pas utilisés pour le profilage. Aucun service de suivi facultatif n'est activé, il n'y a donc aucun consentement de suivi à accepter ou à retirer.",
-    "updated": "Dernière mise à jour : 25 novembre 2026",
+    "explanation": "Les éléments de stockage de première partie ci-dessous mémorisent cet avis, la langue, le thème et l’état des outils utilisés. Ils ne servent ni au profilage ni à enregistrer le consentement publicitaire.",
+    "updated": "Dernière mise à jour : 24 décembre 2026",
     "owner": "Opérateur du site Web : Andrea Mancini (MancioTech). Questions about storage:",
     "columns": [
       "Nom / fournisseur",
@@ -170,7 +170,7 @@
     "manage": "Vous pouvez rouvrir ces informations à tout moment en utilisant « Cookies & stockage » en pied de page. Supprimez les cookies et les données du site manciotech.net dans les paramètres de votre navigateur pour supprimer les entrées enregistrées. Réinitialisez le tableau de bord pour supprimer ses noms et scores enregistrés. Le blocage du stockage peut empêcher les outils de mémoriser vos paramètres. La fermeture de cet avis ne donne pas le consentement au suivi.",
     "providersTitle": "Connexions à d'autres services",
     "providers": "Firebase Hosting dessert ce site Web. Google Fonts fournit des polices ; les images de recettes et l'icône de l'application sont chargées à partir de leurs hôtes d'images respectifs. Ces fournisseurs reçoivent des informations réseau telles que votre adresse IP lors du chargement des ressources. L'outil de température se connecte à Google Firebase uniquement lorsque vous l'ouvrez. Le formulaire de contact envoie les informations que vous soumettez à FormSubmit. YouTube et autres liens externes ne s'ouvrent que lorsque vous les suivez ; les vidéos ne sont pas intégrées. Ces connexions sont distinctes du stockage du navigateur répertorié ci-dessus.",
-    "future": "Si des analyses, publicités ou autres suivis facultatifs sont introduits, ils doivent rester désactivés jusqu'à ce qu'un choix distinct et éclairé soit proposé, avec un refus tout aussi accessible et un moyen de retirer le consentement.",
+    "future": "Google AdSense et ses partenaires publicitaires et de mesure peuvent utiliser des cookies ou technologies similaires, des adresses IP, des identifiants d’appareil et de navigateur et des interactions avec les annonces pour diffuser et mesurer la publicité, la personnaliser avec votre consentement et prévenir la fraude. La durée de conservation varie selon le fournisseur et la finalité. Dans l’EEE, au Royaume-Uni et en Suisse, le message de consentement certifié de Google permet d’accepter, de refuser ou de gérer vos préférences et identifie les partenaires concernés. Vous pouvez modifier ou retirer votre choix à tout moment via le lien Google « Paramètres de confidentialité et de cookies » en bas du site, lorsqu’il est disponible. Refuser la personnalisation ne supprime pas nécessairement toutes les annonces. Fermer notre avis de stockage ne constitue pas un consentement publicitaire.",
     "home": "Retour à la maison"
   },
   "invite": {

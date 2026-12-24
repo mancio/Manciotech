@@ -20,7 +20,8 @@ export function StorageDetails() {
         <h2>{t.manageTitle}</h2><p>{t.manage}</p>
         <h2>{t.providersTitle}</h2><p>{t.providers}</p>
         <p className="storage-provider-links"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google / Firebase</a> · <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a></p>
-        <p>{t.future}</p>
+        <h2>Google AdSense</h2><p>{t.future}</p>
+        <p className="storage-provider-links"><a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google AdSense</a> · <a href="https://policies.google.com/technologies/cookies" target="_blank" rel="noopener noreferrer">Google Cookies</a> · <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google My Ad Center</a></p>
         <p>{t.owner} {siteOwnerDetails(language)} · <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         <p className="storage-updated">{t.updated}</p>
     </div>;

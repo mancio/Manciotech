@@ -140,16 +140,16 @@
   "privacy": {
     "title": "Vaša zasebnost, jasno razložena",
     "label": "Piškotki in shranjevanje",
-    "intro": "To spletno mesto uporablja samo prostor za shranjevanje, potreben za zapomnitev tega obvestila in podporo orodij, ki jih izberete. Ne uporabljamo analitičnih ali oglaševalskih piškotkov.",
+    "intro": "To spletno mesto uporablja nujno shranjevanje za to obvestilo in izbrana orodja. Google AdSense financira spletno mesto; nastavitve oglaševanja se upravljajo ločeno z Googlovim obvestilom o soglasju.",
     "details": "Oglejte si podrobnosti o shranjevanju",
     "dismiss": "Razumem",
     "close": "Zapri",
     "policy": "Politika piškotkov in shranjevanja",
-    "badge": "Brez analitike · Brez oglaševanja",
+    "badge": "Nujno shranjevanje · Google AdSense",
     "necessary": "Bistvene in zahtevane funkcije",
     "active": "V uporabi po potrebi",
-    "explanation": "Ti elementi si zapomnijo to obvestilo, vaš izbrani jezik in temo ter stanje orodij, ki jih uporabljate. Ne uporabljajo se za profiliranje. Nobena izbirna storitev sledenja ni omogočena, zato ni soglasja za sledenje, ki bi ga lahko sprejeli ali umaknili.",
-    "updated": "Zadnja posodobitev: 25. november 2026",
+    "explanation": "Spodaj navedeni lastni elementi si zapomnijo to obvestilo, jezik, temo in stanje uporabljenih orodij. Niso namenjeni profiliranju ali beleženju soglasja za oglaševanje.",
+    "updated": "Zadnja posodobitev: 24. december 2026",
     "owner": "Upravljavec spletne strani: Andrea Mancini (MancioTech). Vprašanja glede shranjevanja:",
     "columns": [
       "Ime / ponudnik",
@@ -170,7 +170,7 @@
     "manage": "Te informacije lahko kadar koli znova odprete z uporabo »Piškotki in shranjevanje« v nogi. Izbrišite piškotke in podatke strani za manciotech.net v nastavitvah brskalnika, da odstranite shranjene vnose. Ponastavite tabelo rezultatov, da izbrišete shranjena imena in rezultate. Blokiranje pomnilnika lahko prepreči, da bi si orodja zapomnila vaših nastavitev. Zapiranje tega obvestila ne daje soglasja za sledenje.",
     "providersTitle": "Povezave z drugimi storitvami",
     "providers": "Firebase Hosting služi temu spletnemu mestu. Google Fonts ponuja pisave; slike receptov in ikona aplikacije se naložijo iz ustreznih gostiteljev slik. Ti ponudniki prejmejo informacije o omrežju, kot je vaš naslov IP, ko se sredstva naložijo. Orodje za temperaturo se poveže z Google Firebase samo, ko ga odprete. Kontaktni obrazec pošlje podatke, ki jih pošljete v FormSubmit. YouTube in druge zunanje povezave se odprejo le, ko jim sledite; videoposnetki niso vdelani. Te povezave so ločene od zgoraj navedenega pomnilnika brskalnika.",
-    "future": "Če je uvedena neobvezna analitika, oglaševanje ali drugo sledenje, mora ostati izklopljeno, dokler ni ponujena ločena, ozaveščena izbira z enako dostopno zavrnitvijo in načinom za umik soglasja.",
+    "future": "Google AdSense in njegovi oglaševalski in merilni partnerji lahko uporabljajo piškotke ali podobne tehnologije, naslove IP, identifikatorje naprave in brskalnika ter podatke o interakcijah z oglasi za prikazovanje in merjenje oglasov, njihovo prilagajanje ob danem soglasju in preprečevanje goljufij. Obdobje shranjevanja je odvisno od ponudnika in namena. V EGP, Združenem kraljestvu in Švici Googlovo certificirano obvestilo omogoča soglasje, zavrnitev ali upravljanje nastavitev ter navede ustrezne partnerje. Izbiro lahko kadar koli spremenite ali prekličete prek Googlove povezave »Nastavitve zasebnosti in piškotkov« na dnu spletnega mesta, kadar je na voljo. Zavrnitev prilagajanja ne odstrani nujno vseh oglasov. Zaprtje našega obvestila o shranjevanju ni soglasje za oglaševanje.",
     "home": "Nazaj domov"
   },
   "invite": {

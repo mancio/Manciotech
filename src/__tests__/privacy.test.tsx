@@ -13,9 +13,11 @@ beforeEach(() => {
 });
 test('opens storage details and remembers dismissal of the notice', async () => {
     const {unmount} = mount();
-    expect(screen.getByText(/We do not use analytics/)).toBeInTheDocument();
+    expect(screen.getByText(/Google AdSense is used to fund the site/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: /storage details/i}));
     expect(await screen.findByRole('dialog')).toHaveTextContent('checkedIngredients');
+    expect(screen.getByRole('dialog')).toHaveTextContent('Refusing personalization does not necessarily remove all ads.');
+    expect(screen.getByRole('link', {name:'Google AdSense'})).toHaveAttribute('href','https://policies.google.com/technologies/partner-sites');
     fireEvent.click(screen.getAllByRole('button', {name:'Close', exact:true})[0]);
     await waitFor(()=>expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole('button', {name:'Got it'}));

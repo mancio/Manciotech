@@ -140,16 +140,16 @@
   "privacy": {
     "title": "Tu privacidad, claramente explicada",
     "label": "Cookies y almacenamiento",
-    "intro": "Este sitio utiliza sólo el almacenamiento necesario para recordar este aviso y respaldar las herramientas que usted elija utilizar. No utilizamos cookies analíticas ni publicitarias.",
+    "intro": "Este sitio utiliza almacenamiento esencial para este aviso y las herramientas elegidas. Google AdSense financia el sitio; las preferencias publicitarias se gestionan por separado mediante el mensaje de consentimiento de Google.",
     "details": "Ver detalles de almacenamiento",
     "dismiss": "Lo tengo",
     "close": "Cerrar",
     "policy": "Política de cookies y almacenamiento",
-    "badge": "Sin análisis · Sin publicidad",
+    "badge": "Almacenamiento esencial · Google AdSense",
     "necessary": "Funciones esenciales y solicitadas",
     "active": "En uso cuando sea necesario",
-    "explanation": "Estos elementos recuerdan este aviso, el idioma y el tema seleccionados y el estado de las herramientas que utiliza. No se utilizan para perfilar. No se habilitan servicios de seguimiento opcionales, por lo que no existe ningún consentimiento de seguimiento para aceptar o retirar.",
-    "updated": "Última actualización: 25 de noviembre de 2026",
+    "explanation": "Los elementos propios que se enumeran a continuación recuerdan este aviso, el idioma, el tema y el estado de las herramientas utilizadas. No sirven para elaborar perfiles ni registrar el consentimiento publicitario.",
+    "updated": "Última actualización: 24 de diciembre de 2026",
     "owner": "Operador del sitio web: Andrea Mancini (MancioTech). Preguntas sobre el almacenamiento:",
     "columns": [
       "Nombre / proveedor",
@@ -170,7 +170,7 @@
     "manage": "Puede volver a abrir esta información en cualquier momento utilizando \"Cookies y almacenamiento\" en el pie de página. Elimine las cookies y los datos del sitio de manciotech.net en la configuración de su navegador para eliminar las entradas guardadas. Restablezca el marcador para eliminar sus nombres y puntuaciones guardados. Bloquear el almacenamiento puede impedir que las herramientas recuerden su configuración. Cerrar este aviso no da consentimiento al seguimiento.",
     "providersTitle": "Conexiones a otros servicios",
     "providers": "Firebase Hosting sirve este sitio web. Google Fonts proporciona fuentes; Las imágenes de recetas y el ícono de la aplicación se cargan desde sus respectivos servidores de imágenes. Esos proveedores reciben información de la red, como su dirección IP, cuando se cargan los recursos. La herramienta de temperatura se conecta a Google Firebase solo cuando la abres. El formulario de contacto envía la información que usted envía a FormSubmit. YouTube y otros enlaces externos se abren sólo cuando los sigues; Los vídeos no están incrustados. Estas conexiones están separadas del almacenamiento del navegador mencionado anteriormente.",
-    "future": "Si se introducen análisis, publicidad u otro seguimiento opcional, debe permanecer desactivado hasta que se haya ofrecido una opción separada e informada, con una negativa igualmente accesible y una forma de retirar el consentimiento.",
+    "future": "Google AdSense y sus socios publicitarios y de medición pueden utilizar cookies o tecnologías similares, direcciones IP, identificadores del dispositivo y del navegador e interacciones con anuncios para mostrar y medir publicidad, personalizarla cuando se haya dado el consentimiento y prevenir el fraude. El plazo de almacenamiento varía según el proveedor y la finalidad. En el EEE, el Reino Unido y Suiza, el mensaje certificado de Google permite aceptar, rechazar o gestionar las preferencias e identifica a los socios pertinentes. Puedes modificar o retirar tu elección en cualquier momento mediante el enlace de Google «Configuración de privacidad y cookies» al pie del sitio, cuando esté disponible. Rechazar la personalización no elimina necesariamente todos los anuncios. Cerrar nuestro aviso de almacenamiento no supone dar consentimiento publicitario.",
     "home": "De vuelta a casa"
   },
   "invite": {

@@ -140,16 +140,16 @@
   "privacy": {
     "title": "Ihre Privatsphäre, klar erklärt",
     "label": "Cookies und Speicherung",
-    "intro": "Diese Website verwendet nur den Speicher, der zum Speichern dieses Hinweises und zur Unterstützung der von Ihnen ausgewählten Tools erforderlich ist. Wir verwenden keine Analyse- oder Werbecookies.",
+    "intro": "Diese Website nutzt notwendigen Speicher für diesen Hinweis und die gewählten Tools. Google AdSense finanziert die Website; Werbepräferenzen werden gesondert über Googles Einwilligungsnachricht verwaltet.",
     "details": "Speicherdetails anzeigen",
     "dismiss": "Verstanden",
     "close": "Schließen",
     "policy": "Cookie- und Speicherrichtlinie",
-    "badge": "Keine Analysen · Keine Werbung",
+    "badge": "Notwendiger Speicher · Google AdSense",
     "necessary": "Wesentliche und gewünschte Funktionen",
     "active": "Bei Bedarf im Einsatz",
-    "explanation": "Diese Elemente merken sich diesen Hinweis, Ihre ausgewählte Sprache und Ihr ausgewähltes Thema sowie den Status der von Ihnen verwendeten Tools. Sie werden nicht zur Profilerstellung verwendet. Es sind keine optionalen Tracking-Dienste aktiviert, daher gibt es keine Tracking-Einwilligung zum Akzeptieren oder Widerrufen.",
-    "updated": "Letzte Aktualisierung: 25. November 2026",
+    "explanation": "Die unten aufgeführten Erstanbieter-Einträge speichern diesen Hinweis, Sprache, Design und den Zustand der gewählten Tools. Sie dienen weder der Profilbildung noch der Speicherung einer Werbeeinwilligung.",
+    "updated": "Letzte Aktualisierung: 24. Dezember 2026",
     "owner": "Website-Betreiber: Andrea Mancini (MancioTech). Fragen zur Lagerung:",
     "columns": [
       "Name / Anbieter",
@@ -170,7 +170,7 @@
     "manage": "Sie können diese Informationen jederzeit über „Cookies & Speicherung“ in der Fußzeile erneut aufrufen. Löschen Sie Cookies und Websitedaten für manciotech.net in Ihren Browsereinstellungen, um gespeicherte Einträge zu entfernen. Setzen Sie die Anzeigetafel zurück, um die gespeicherten Namen und Ergebnisse zu löschen. Das Blockieren des Speichers kann verhindern, dass sich Tools Ihre Einstellungen merken. Das Schließen dieser Mitteilung stellt keine Einwilligung zur Nachverfolgung dar.",
     "providersTitle": "Verbindungen zu anderen Diensten",
     "providers": "Firebase Hosting betreibt diese Website. Google Fonts stellt Schriftarten bereit; Rezeptbilder und das App-Symbol werden von ihren jeweiligen Bildhosts geladen. Diese Anbieter erhalten Netzwerkinformationen wie Ihre IP-Adresse, wenn die Ressourcen geladen werden. Das Temperaturtool stellt erst dann eine Verbindung zu Google Firebase her, wenn Sie es öffnen. Das Kontaktformular sendet die von Ihnen übermittelten Informationen an FormSubmit. YouTube und andere externe Links öffnen sich nur, wenn Sie ihnen folgen; Videos sind nicht eingebettet. Diese Verbindungen sind vom oben aufgeführten Browserspeicher getrennt.",
-    "future": "Wenn optionale Analysen, Werbung oder andere Nachverfolgungen eingeführt werden, müssen diese deaktiviert bleiben, bis eine gesonderte, informierte Wahl angeboten wird, mit einer gleichermaßen zugänglichen Ablehnung und einer Möglichkeit, die Einwilligung zu widerrufen.",
+    "future": "Google AdSense und seine Werbe- und Messpartner können Cookies oder ähnliche Technologien, IP-Adressen, Geräte- und Browserkennungen sowie Anzeigeninteraktionen verwenden, um Anzeigen bereitzustellen und zu messen, sie bei erteilter Einwilligung zu personalisieren und Betrug zu verhindern. Die Speicherdauer hängt vom Anbieter und Zweck ab. Im EWR, im Vereinigten Königreich und in der Schweiz können Sie über Googles zertifizierte Einwilligungsnachricht zustimmen, ablehnen oder Ihre Einstellungen verwalten; dort werden die beteiligten Partner genannt. Sie können Ihre Wahl jederzeit über den Google-Link „Datenschutz- und Cookie-Einstellungen“ am Seitenende ändern oder widerrufen, sofern verfügbar. Die Ablehnung personalisierter Werbung entfernt nicht zwingend alle Anzeigen. Das Schließen unseres Hinweises ist keine Werbeeinwilligung.",
     "home": "Zurück nach Hause"
   },
   "invite": {
