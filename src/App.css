@@ -183,6 +183,21 @@ body {
   transform: scale(0.9); /* Shrink on click */
 }
 
+/* Dedicated responsive display advertisement, in normal flow above the legal footer. */
+.site-ad-band {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 970px;
+  margin: 0 auto;
+}
+.site-ad-band:has(> ins[data-ad-status="filled"]) {
+  margin-top: 24px;
+}
+.site-ad-band > ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
 .site-footer {
   position: relative;
   z-index: 1;

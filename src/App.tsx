@@ -17,6 +17,7 @@ import {
 import {lazy, Suspense, useLayoutEffect, useState} from "react";
 import AutoSnake from "./animation/AutoSnake";
 import Footer from "./components/Footer";
+import FooterBanner from "./components/FooterBanner";
 import ScrollToTop from "./components/ScrollToTop";
 import {SiteLanguageProvider, SiteLanguageSwitcher} from "./i18n/SiteLanguage";
 import {useT} from "./i18n/useT";
@@ -104,6 +105,7 @@ function App() {
                         </Routes>
                         </Suspense>
                     </div>
+                    <FooterBanner />
                     <Footer />
                 </SiteLanguageProvider>
             </BrowserRouter>
