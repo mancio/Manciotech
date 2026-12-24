@@ -4,7 +4,7 @@ import {SiteLanguageProvider, SiteLanguageSwitcher} from '../i18n/SiteLanguage';
 import {SEGNAPUNTI_TEST_PATHS} from '../logic/Names';
 import SegnapuntiInvite from '../pages/SegnapuntiInvite';
 import {SITE_LANGUAGES, LANGUAGE_NAMES} from '../i18n/locales';
-import {segnapuntiInviteTranslations} from '../i18n/segnapuntiInviteTranslations';
+import {segnapuntiInviteTranslations, segnapuntiScreenshots} from '../i18n/segnapuntiInviteTranslations';
 import {sendContactMessage} from '../logic/contact';
 
 function renderInvite(start = '/it/segnapunti-test') {
@@ -28,7 +28,7 @@ test('Italian invitation URL selects Italian and supports Polish', () => {
     expect(screen.getByRole('link', {name:'andrea@manciotech.net'})).toBeVisible();
     expect(screen.getByRole('note')).toHaveTextContent(/test pubblico.*non li cedo a terzi/);
     expect(screen.getByRole('img', {name:'Calcolatore dei punti della Briscola'})).toHaveAttribute('src','/segnapunti/briscola.jpg');
-    expect(screen.getByRole('img', {name:'Riconoscimento del Tre di denari con la fotocamera'})).toHaveAttribute('src','/segnapunti/scan-photo.jpg');
+    expect(screen.getByRole('img', {name:'Istruzioni per la scansione delle carte'})).toHaveAttribute('src','/segnapunti/scanner.jpg');
     fireEvent.click(screen.getByRole('button', {name:'Polski'}));
     expect(screen.getByRole('heading', {name:'Wypróbuj Segnapunti przed premierą'})).toBeVisible();
 });
@@ -83,6 +83,12 @@ test.each(SITE_LANGUAGES)('direct invitation path selects %s and keeps localized
     expect(screen.getByRole('link', {name:copy.back})).toHaveAttribute('href',prefix);
     expect(screen.getByRole('link', {name:copy.privacyLink})).toHaveAttribute('href',prefix+'/cookies');
     expect(document.documentElement.lang).toBe(language.toLowerCase());
+});
+
+test('every language has one caption per screenshot', () => {
+    for (const language of SITE_LANGUAGES) {
+        expect(segnapuntiInviteTranslations[language].screenshots).toHaveLength(segnapuntiScreenshots.length);
+    }
 });
 
 test('every language explains the public test and how emails are used', () => {

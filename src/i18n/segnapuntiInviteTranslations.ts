@@ -1,5 +1,5 @@
 import {additionalLocales} from "./locales";
-export const segnapuntiScreenshots = ["calculator", "briscola", "scan-photo", "scanner", "scoreboard"] as const;
+export const segnapuntiScreenshots = ["calculator", "briscola", "scanner", "scoreboard"] as const;
 
 const original = {
     IT: {
@@ -20,7 +20,7 @@ const original = {
         error: "Non è stato possibile confermare l’invio della candidatura. Puoi contattarmi direttamente per email.",
         directEmail: "Se il form non funziona, scrivimi a",
         galleryTitle: "Segnapunti in azione",
-        screenshots: ["Calcolatore della Scopa e della primiera", "Calcolatore dei punti della Briscola", "Riconoscimento del Tre di denari con la fotocamera", "Istruzioni per la scansione delle carte", "Tabellone dei giocatori"],
+        screenshots: ["Calcolatore della Scopa e della primiera", "Calcolatore dei punti della Briscola", "Istruzioni per la scansione delle carte", "Tabellone dei giocatori"],
         back: "Scopri gli altri miei progetti",
     },
     EN: {
@@ -41,7 +41,7 @@ const original = {
         error: "We could not confirm that your application was sent. You can contact me directly by email.",
         directEmail: "If the form isn't working, email me at",
         galleryTitle: "Segnapunti in action",
-        screenshots: ["Scopa and primiera calculator", "Briscola score calculator", "Recognizing the Three of Coins with the camera", "Card scanning instructions", "Player scoreboard"],
+        screenshots: ["Scopa and primiera calculator", "Briscola score calculator", "Card scanning instructions", "Player scoreboard"],
         back: "Discover my other projects",
     },
     PL: {
@@ -62,7 +62,7 @@ const original = {
         error: "Nie udało się potwierdzić wysłania zgłoszenia. Możesz skontaktować się ze mną bezpośrednio e-mailem.",
         directEmail: "Jeśli formularz nie działa, napisz do mnie na adres",
         galleryTitle: "Segnapunti w akcji",
-        screenshots: ["Kalkulator Scopa i primiera", "Kalkulator punktów Briscola", "Rozpoznawanie trójki monet za pomocą aparatu", "Instrukcje skanowania kart", "Tablica wyników graczy"],
+        screenshots: ["Kalkulator Scopa i primiera", "Kalkulator punktów Briscola", "Instrukcje skanowania kart", "Tablica wyników graczy"],
         back: "Odkryj moje pozostałe projekty",
     },
 } as const;
