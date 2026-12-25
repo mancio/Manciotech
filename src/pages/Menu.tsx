@@ -147,6 +147,18 @@ function Menu() {
                         <Link className="btn btn-ghost segnapunti-invite-button" to={SEGNAPUNTI_TEST_PATHS[language]}>{t.segnapuntiInvite}</Link>
                     </div>
                 </article>
+                <article className="tile" aria-labelledby="scorreggine-app-title">
+                    <div className="harmono-app-heading">
+                        <img className="harmono-app-icon" src="/scorreggine.png" alt="" width="56" height="56" />
+                        <h3 id="scorreggine-app-title" className="tile-title">Scorreggine</h3>
+                    </div>
+                    <p className="tile-blurb">{t.scorreggineDescription}</p>
+                    <span className="game-platform">{t.androidComingSoon}</span>
+                    <div className="hero-actions">
+                        <a className="btn btn-ghost" href="https://github.com/mancio/Scorreggine" target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
+                        <a className="btn btn-ghost" href="/apps/scorreggine/privacy">{t.androidPrivacy}</a>
+                    </div>
+                </article>
             </HomeCategory>
 
             <HomeCategory id="guides" title={guides.label} image="/home-guides.webp">
