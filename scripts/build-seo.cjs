@@ -123,7 +123,8 @@ function writeHome(language, url) {
             + homeCategory(t.pcApp, '/home-pc-app.webp', link(routes.PII_REMOVER_URL, 'MancioPIIRemover') + paragraph(t.piiDesc))
             + homeCategory(t.androidApp, '/home-android-app.webp',
                 subheading('Odpady w planie') + paragraph(t.harmono) + paragraph(t.androidComingSoon)
-                + subheading('Segnapunti') + paragraph(t.segnapuntiDescription) + paragraph(t.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS[language], t.segnapuntiInvite))
+                + subheading('Segnapunti') + paragraph(t.segnapuntiDescription) + paragraph(t.segnapuntiStatus) + link(routes.SEGNAPUNTI_TEST_PATHS[language], t.segnapuntiInvite)
+                + subheading('Scorreggine') + paragraph(t.scorreggineDescription) + paragraph(t.androidComingSoon) + link('/apps/scorreggine/privacy', t.androidPrivacy))
             + homeCategory(guideNav[language].label, '/home-guides.webp',
                 link(local(routes.ANDROID_PIPELINE_GUIDE), androidGuide[language].title)
                 + paragraph(androidGuide[language].description))

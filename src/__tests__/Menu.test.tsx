@@ -149,3 +149,13 @@ test('Segnapunti invites testers while Odpady is coming soon to Google Play', ()
     expect(app.getByRole('link', {name: 'Zostań testerem Segnapunti'})).toHaveAttribute('href', '/pl/segnapunti-test');
     expect(odpady.getByText('Wkrótce w Google Play')).toBeVisible();
 });
+
+test('Scorreggine is coming soon and links its privacy policy', () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', {name: 'Android app'}));
+    const app = within(screen.getByRole('article', {name: 'Scorreggine'}));
+    expect(app.getByText('Coming soon to Google Play')).toBeVisible();
+    expect(app.getByRole('link', {name: 'Privacy policy'})).toHaveAttribute('href', '/apps/scorreggine/privacy');
+    fireEvent.click(screen.getByRole('button', {name: 'Italiano'}));
+    expect(app.getByText(/nomi di persona/)).toBeVisible();
+});
