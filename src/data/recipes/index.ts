@@ -64,6 +64,7 @@ import {biscottiBurroAlbumi} from './BiscottiBurroAlbumi';
 import {polpettoneSugoPressione} from './PolpettoneSugoPressione';
 
 import {spezzatinoPatate} from './SpezzatinoPatate';
+import {pestoAllaGenovese} from './PestoAllaGenovese';
 
 export * from './types';
 
@@ -124,6 +125,7 @@ const originalRecipes: readonly Recipe[] = [
     biscottiBurroAlbumi,
     polpettoneSugoPressione,
     spezzatinoPatate,
+    pestoAllaGenovese,
 ];
 
 const additional = {DE:de, FR:fr, ES:es, PT:pt, SL:sl} as Record<"DE"|"FR"|"ES"|"PT"|"SL", Record<string, RecipeTranslation>>;
